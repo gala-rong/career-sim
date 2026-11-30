@@ -910,7 +910,7 @@ var NOTES=[
   '選了之後，結果會在之後的日子裡慢慢出現，不一定如你所願。',
   '投履歷時寫的「收入」是本遊戲的設定，描述薪資怎麼給（固定月薪、拆帳、按場次），不是薪資調查。',
   '事件只是示意，不涵蓋所有人的處境，也沒有把所有路線都寫進去。',
-  '你寫下的文字和收藏的紀錄，只存在這台裝置的瀏覽器裡，不會送出去；清除瀏覽器資料就會消失。匯出或複製出去的內容，由你自己保管。'
+  '每一局（含你寫下的文字）會自動記在這個分頁裡，不會送出去；關掉分頁就清掉。複製出去的內容，由你自己保管。'
 ];
 
 return {
@@ -930,13 +930,30 @@ var TONE={pos:'好事',flat:'平常',neg:'難關'};
 var FEELS=['還好，撐得過','有點卡','很想放棄','想換一條路'];
 
 /* ---------- 本機儲存（只存在這台裝置的瀏覽器） ---------- */
-var STORE_KEY='careersim.favs.v1',PREF_KEY='careersim.prefs.v1',MEM={favs:[],ok:true};
+/* 每一局自動記錄；存在 sessionStorage：重新整理還在，關掉這個分頁就清掉 */
+var STORE_KEY='careersim.runs.session.v1',PREF_KEY='careersim.prefs.v1',MEM={favs:[],ok:true};
+try{localStorage.removeItem('careersim.favs.v1');}catch(e){}
 function loadFavs(){
-  try{var t=localStorage.getItem(STORE_KEY);return t?JSON.parse(t):[];}catch(e){MEM.ok=false;return MEM.favs;}
+  if(!MEM.ok)return MEM.favs;
+  try{var t=sessionStorage.getItem(STORE_KEY);return t?JSON.parse(t):[];}catch(e){MEM.ok=false;return MEM.favs;}
 }
 function saveFavs(list){
-  try{localStorage.setItem(STORE_KEY,JSON.stringify(list));MEM.ok=true;}catch(e){MEM.ok=false;MEM.favs=list;}
+  MEM.favs=list;
+  try{sessionStorage.setItem(STORE_KEY,JSON.stringify(list));}catch(e){MEM.ok=false;}
 }
+function autoSave(done){
+  if(!G||!G.rid)return;
+  try{
+    var r=snapshot();r.id=G.rid;r.at=G.at;r.done=!!done;
+    var lg=G.s.log[G.s.log.length-1];r.upto=lg?lg.age:22;
+    var list=loadFavs(),i=-1;
+    list.forEach(function(x,k){if(x.id===r.id)i=k;});
+    if(i>=0){if(list[i].done&&!done)return;list[i]=r;}else list.push(r);
+    saveFavs(list);
+  }catch(e){}
+}
+window.addEventListener('pagehide',function(){autoSave(G&&G.ended);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')autoSave(G&&G.ended);});
 (function loadPrefs(){
   try{var p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');
     if(typeof p.REFLECT_INPUT==='boolean')CONFIG.REFLECT_INPUT=p.REFLECT_INPUT;
@@ -1018,7 +1035,7 @@ function topbar(){
     e.stopPropagation();
     if(menuEl){closeMenu();return;}
     menuEl=el('div',{class:'menu',role:'menu'},[
-      el('button',{role:'menuitem',text:'我的收藏夾（'+loadFavs().length+' 局）',onclick:function(){closeMenu();renderFavs();}}),
+      el('button',{role:'menuitem',text:'這次的紀錄（'+loadFavs().length+' 局）',onclick:function(){closeMenu();renderFavs();}}),
       el('button',{role:'menuitem',text:'設定',onclick:function(){closeMenu();showSettings();}}),
       el('button',{role:'menuitem',text:'同一家族的人生模擬',onclick:function(){closeMenu();showFamily();}}),
       el('button',{role:'menuitem',text:'說明與資料來源',onclick:function(){closeMenu();showSources();}})
@@ -1085,11 +1102,11 @@ function renderIntro(){
   var c=el('div',{class:'card'});
   c.appendChild(el('h1',{text:'心輔系畢業之後，你的 N 種人生'}));
   c.appendChild(el('p',{text:'你是台灣某大學心理與輔導相關學系的大四生，22 歲。接下來大約 18 年，每一年會發生一到三件事，有些事你能選，有些事不能。'}));
-  c.appendChild(el('p',{text:'會遇到好事、平常的日子，也會遇到難關。每次選擇、每個難關、每次停下來，都可以留幾個字。玩完可以收藏，多玩幾局，試試不同的路。'}));
+  c.appendChild(el('p',{text:'會遇到好事、平常的日子，也會遇到難關。每次選擇、每個難關、每次停下來，都可以留幾個字。每一局會自動記下來（關掉分頁才清掉），多玩幾局，試試不同的路。'}));
   app.appendChild(c);
-  app.appendChild(el('button',{class:'btn',text:'抽出我的起點',onclick:function(){G=CareerSim.startGame(newSeed());SAVED_ID=null;iceCount=0;renderBg();}}));
+  app.appendChild(el('button',{class:'btn',text:'抽出我的起點',onclick:function(){G=CareerSim.startGame(newSeed());G.rid='r'+Date.now().toString(36)+Math.floor(Math.random()*1e4);G.at=new Date().toISOString();SAVED_ID=null;iceCount=0;renderBg();}}));
   var n=loadFavs().length;
-  if(n)app.appendChild(el('button',{class:'btn alt',text:'我的收藏夾（'+n+' 局）',onclick:renderFavs}));
+  if(n)app.appendChild(el('button',{class:'btn alt',text:'這次的紀錄（'+n+' 局）',onclick:renderFavs}));
 }
 function renderBg(){
   clear();
@@ -1109,6 +1126,7 @@ function renderBg(){
 /* ---------- 一年 ---------- */
 function evRow(e){return el('div',{class:'ev '+e.tone},[el('span',{class:'tag '+e.tone,text:TONE[e.tone]}),e.text]);}
 function renderTurn(turn){
+  autoSave(false);
   clear();
   app.appendChild(topbar());
   var log=G.s.log[G.s.log.length-1];
@@ -1225,9 +1243,9 @@ function snapshot(){
 function fmtDate(iso){try{var d=new Date(iso);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}catch(e){return iso;}}
 function recText(r,title){
   var L=[];
-  L.push(title||'生涯紀錄卡（模擬）');
+  L.push((title||'生涯紀錄卡（模擬）')+(r.done===false?'（這局沒玩完，停在 '+r.upto+' 歲）':''));
   L.push('起點：'+r.start);
-  L.push('40 歲：'+r.end+'（精力'+r.words.energy+'、經濟'+r.words.money+'、支持'+r.words.support+'、意義感'+r.words.meaning+'）');
+  L.push((r.done===false?'停下時（'+r.upto+' 歲）：':'40 歲：')+r.end+'（精力'+r.words.energy+'、經濟'+r.words.money+'、支持'+r.words.support+'、意義感'+r.words.meaning+'）');
   L.push('好事 '+r.counts.pos+' 件、平常 '+r.counts.flat+' 件、難關 '+r.counts.neg+' 件');
   L.push('','重大選擇（括號內是我寫的理由）');
   r.choices.forEach(function(c){L.push(c.age+' 歲｜'+c.title+' → '+c.label+(c.why?'（'+c.why+'）':''));});
@@ -1245,7 +1263,7 @@ function allText(list){
 }
 function analysisPrompt(list){
   return [
-    '我玩了 '+list.length+' 局「心輔系畢業之後，你的 N 種人生」生涯模擬遊戲：設定在台灣、心理與輔導相關學系畢業後的 22 到 40 歲，只模擬「工作者」這一個角色。遊戲裡的起點、事件和機率是隨機設計的，不是我的真實人生，也不是預測；但「我選了什麼、為什麼選、碰到難關時標的感覺、停下來時寫的話」是我自己的反應。',
+    '我玩了 '+list.length+' 局（沒玩完的局會標「停在幾歲」）「心輔系畢業之後，你的 N 種人生」生涯模擬遊戲：設定在台灣、心理與輔導相關學系畢業後的 22 到 40 歲，只模擬「工作者」這一個角色。遊戲裡的起點、事件和機率是隨機設計的，不是我的真實人生，也不是預測；但「我選了什麼、為什麼選、碰到難關時標的感覺、停下來時寫的話」是我自己的反應。',
     '',
     '請根據下面的紀錄，幫我整理：',
     '1. 我的選擇偏好：反覆出現的選擇方向（例如求穩定或願意冒險、留在助人現場或離開、先考試或先工作）。每一點都引用紀錄裡的具體選擇和我寫的理由當證據。',
@@ -1302,17 +1320,11 @@ function renderEnd(){
   })));
   app.appendChild(card);
 
-  /* 收藏 */
+  /* 自動記錄：這一局已經在「這次的紀錄」裡 */
+  G.ended=true;autoSave(true);
   var fav=el('div',{class:'card noprint'});
-  var favMsg=el('p',{class:'muted small',text:''});
-  var favBtn=el('button',{class:'btn',text:SAVED_ID?'已收藏 ✓':'收藏這一局'});
-  favBtn.addEventListener('click',function(){
-    if(SAVED_ID)return;
-    var list=loadFavs();list.push(r);saveFavs(list);SAVED_ID=r.id;
-    favBtn.textContent='已收藏 ✓';
-    favMsg.textContent=MEM.ok?'已放進收藏夾（右上角 ☰），共 '+list.length+' 局。只存在這台裝置。':'這個瀏覽器不能存檔，收藏只保留到關掉頁面為止；記得先匯出。';
-  });
-  fav.appendChild(favBtn);fav.appendChild(favMsg);
+  fav.appendChild(el('p',{class:'small',text:'這一局已自動記下來，目前共 '+loadFavs().length+' 局。關掉這個分頁就會清掉，要留的話先複製出去。'}));
+  fav.appendChild(el('button',{class:'btn',text:'打開這次的紀錄（可複製給 AI 分析）',onclick:renderFavs}));
   app.appendChild(fav);
 
   if(!G.logged){G.logged=true;RUNS.push({first:r.choices.length?r.choices[0].label:'（沒有做選擇）',end:r.end,c:r.counts});}
@@ -1352,27 +1364,28 @@ function renderEnd(){
 /* ---------- 收藏夾（疊在畫面上，不打斷正在玩的這一局） ---------- */
 var favOv=null;
 function renderFavs(){
+  autoSave(G&&G.ended);
   if(favOv&&favOv.parentNode)favOv.parentNode.removeChild(favOv);
   var list=loadFavs();
-  favOv=el('div',{class:'overlay',role:'dialog','aria-modal':'true','aria-label':'我的收藏夾'});
+  favOv=el('div',{class:'overlay',role:'dialog','aria-modal':'true','aria-label':'這次的紀錄'});
   var sh=el('div',{class:'sheet'});
   function close(){if(favOv&&favOv.parentNode)favOv.parentNode.removeChild(favOv);favOv=null;}
-  sh.appendChild(el('h2',{text:'我的收藏夾（'+list.length+' 局）'}));
-  sh.appendChild(el('p',{class:'muted small',text:'收藏的每一局都在這裡，只存在這台裝置的瀏覽器。玩越多局、留越多字，整理出來的東西越有意思。'}));
+  sh.appendChild(el('h2',{text:'這次的紀錄（'+list.length+' 局）'}));
+  sh.appendChild(el('p',{class:'muted small',text:MEM.ok?'每一局都自動記在這裡，包括沒玩完的。只存在這個分頁，關掉就清掉；要留的話先複製出去。':'這個瀏覽器不能存檔，紀錄只保留到離開這頁為止；記得先複製出去。'}));
   if(!list.length){
-    sh.appendChild(el('p',{text:'還沒有收藏。玩完一局，在紀錄卡下面按「收藏這一局」。'}));
+    sh.appendChild(el('p',{text:'還沒有紀錄。開始玩之後，每一年都會自動記下來。'}));
   }else{
     var msg=el('p',{class:'muted small',text:''});
-    sh.appendChild(el('button',{class:'btn',text:'匯出全部（複製成文字）',onclick:function(){copyText(allText(list),sh,msg,'已複製 '+list.length+' 局，可以貼到自己的筆記。');}}));
-    sh.appendChild(el('button',{class:'btn alt',text:'產生分析 prompt（複製）',onclick:function(){copyText(analysisPrompt(list),sh,msg,'已複製。貼給你常用的 AI，請它分析你的選擇偏好和對關卡的態度。');}}));
+    sh.appendChild(el('button',{class:'btn',text:'全部複製（純文字）',onclick:function(){copyText(allText(list),sh,msg,'已複製 '+list.length+' 局，可以貼到自己的筆記。');}}));
+    sh.appendChild(el('button',{class:'btn alt',text:'複製給 AI 分析（prompt 已寫好）',onclick:function(){copyText(analysisPrompt(list),sh,msg,'已複製：分析指示＋全部紀錄。直接貼給你常用的 AI 就好。');}}));
     sh.appendChild(msg);
-    sh.appendChild(el('p',{class:'muted small',text:'分析 prompt 會把收藏的每一局（含你寫的字）一起放進去，貼到哪個 AI 由你決定。'}));
+    sh.appendChild(el('p',{class:'muted small',text:'複製給 AI 分析：會把分析指示和每一局（含你寫的字）一起放進去，貼到哪個 AI 由你決定。'}));
     list.slice().reverse().forEach(function(r,ri){
       var idx=list.length-ri;
       var box=el('div',{class:'ref'});
-      box.appendChild(el('div',{class:'rq',text:'第 '+idx+' 局｜'+fmtDate(r.at)}));
+      box.appendChild(el('div',{class:'rq',text:'第 '+idx+' 局｜'+fmtDate(r.at)+(r.done===false?'｜沒玩完，停在 '+r.upto+' 歲':'')}));
       box.appendChild(el('div',{class:'small',text:'22 歲選了「'+(r.choices[0]?r.choices[0].label:'—')+'」'}));
-      box.appendChild(el('div',{class:'muted small',text:'40 歲：'+r.end+'｜好事 '+r.counts.pos+'、平常 '+r.counts.flat+'、難關 '+r.counts.neg}));
+      box.appendChild(el('div',{class:'muted small',text:(r.done===false?'停下時：':'40 歲：')+r.end+'｜好事 '+r.counts.pos+'、平常 '+r.counts.flat+'、難關 '+r.counts.neg}));
       var body=el('div',{class:'ai hide',text:recText(r)});
       var tg=el('button',{class:'link',text:'展開',onclick:function(){var h=body.className.indexOf('hide')>=0;body.className=h?'ai':'ai hide';tg.textContent=h?'收起':'展開';}});
       var del=el('button',{class:'link',text:'刪除',onclick:function(){
