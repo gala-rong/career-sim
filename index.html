@@ -8,97 +8,219 @@
 <style>
 :root{
   color-scheme: light;
-  --bg:#f6f4ef; --card:#ffffff; --ink:#222a31; --muted:#5d6872; --line:#dcd8ce;
-  --accent:#2f6f73; --accent-ink:#ffffff; --accent-soft:#e3efef;
-  --pos-bg:#e6f2ea; --pos-ink:#1d6139;
-  --flat-bg:#eceef1; --flat-ink:#46525d;
-  --neg-bg:#fbebe8; --neg-ink:#9c3a30;
+  /* 紙色底、墨色字、青綠是這個版本的主色；難關另用琥珀色，不用紅綠 */
+  --bg:#F4F2EC; --card:#FFFFFF; --ink:#222A31; --muted:#5D6872; --line:#DCD8CE;
+  --accent:#2F6F73; --accent-ink:#FFFFFF; --accent-soft:#E3EFEF;
+  --pos-bg:#E3EFEF; --pos-ink:#1F4D50;
+  --flat-bg:#ECEEF1; --flat-ink:#46525D;
+  --neg-bg:#F6E6C6; --neg-ink:#7A4A00;
+  --font:'PingFang TC','Noto Sans TC','Microsoft JhengHei','Heiti TC',sans-serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:'PingFang TC','Noto Sans TC','Microsoft JhengHei','Heiti TC',sans-serif;
-  font-size:16px;line-height:1.75}
-#app{max-width:600px;margin:0 auto;padding:16px 14px 64px}
-h1,h2,h3{font-weight:700;line-height:1.4;margin:0 0 .5em}
-h1{font-size:1.55rem} h2{font-size:1.2rem} h3{font-size:1.02rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.75;font-variant-numeric:tabular-nums}
+#app{max-width:640px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{font-weight:800;line-height:1.35;margin:0 0 .5em;letter-spacing:-.005em}
+h1{font-size:1.6rem} h2{font-size:1.22rem} h3{font-size:1.02rem}
 p{margin:.5em 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px;margin:12px 0}
 .muted{color:var(--muted);font-size:.9rem}
 .small{font-size:.85rem}
-.btn{display:block;width:100%;min-height:48px;padding:10px 14px;margin:8px 0;border-radius:12px;
-  border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
-  font:inherit;font-weight:600;text-align:center;cursor:pointer}
+.center{text-align:center}
+.hide{display:none!important}
+
+/* ---------- 頂列、選單 ---------- */
+.topbar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 4px}
+.topbar>.muted{font-size:.84rem;font-weight:600}
+.burger{background:transparent;border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:40px;font-size:1.15rem;color:var(--ink);cursor:pointer}
+.menu{position:absolute;right:0;top:54px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(34,42,49,.16);z-index:15;min-width:230px;padding:6px}
+.menu button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:none;background:none;font:inherit;color:var(--ink);cursor:pointer;border-radius:6px}
+.menu button:hover{background:var(--accent-soft)}
+
+/* ---------- 按鈕 ---------- */
+.btn{display:block;width:100%;min-height:50px;padding:10px 14px;margin:8px 0;border-radius:8px;border:1.5px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;letter-spacing:.04em;text-align:center;cursor:pointer}
+.btn:hover{background:#265B5E}
 .btn.alt{background:#fff;color:var(--accent)}
+.btn.alt:hover{background:var(--accent-soft)}
 .btn.ghost{background:transparent;color:var(--muted);border-color:var(--line);font-weight:500}
-.btn[disabled]{opacity:.6;cursor:default}
-.btn:focus-visible,.opt:focus-visible,textarea:focus-visible,.link:focus-visible{outline:3px solid #8fc1c4;outline-offset:2px}
-.opt{display:block;width:100%;text-align:left;min-height:52px;padding:10px 14px;margin:8px 0;border-radius:12px;
-  border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;cursor:pointer}
-.opt:hover{border-color:var(--accent);background:var(--accent-soft)}
-.opt .sub{display:block;color:var(--muted);font-size:.85rem;font-weight:400}
-.opt .lab{font-weight:600}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn:focus-visible,.opt:focus-visible,textarea:focus-visible,.link:focus-visible,.chipbtn:focus-visible,.burger:focus-visible,.why:focus-visible{outline:3px solid #8FC1C4;outline-offset:2px}
+.link{background:none;border:none;color:var(--accent);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 2px}
+
+/* ---------- 卡片：只留給要停下來的東西（起點、選擇、反思、回顧、紀錄卡） ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
+.opt{display:block;width:100%;text-align:left;min-height:54px;padding:12px 14px;margin:8px 0;border-radius:8px;border:1px solid var(--line);
+  border-left:4px solid var(--line);background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+.opt .lab{font-weight:700}
+.opt .sub{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+.q{font-size:1.08rem;font-weight:800;margin:.2em 0 .6em}
+textarea,.why{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.why{min-height:44px;margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.chip{background:var(--accent-soft);color:#1f4d50;border-radius:999px;padding:2px 10px;font-size:.85rem}
-.agehead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.age{font-size:2.1rem;font-weight:800;color:var(--accent);line-height:1.1}
-.status{color:var(--muted);font-size:.92rem}
-.ev{border-left:4px solid var(--line);padding:6px 0 6px 12px;margin:12px 0}
-.ev.pos{border-color:#5aa77a}.ev.flat{border-color:#aab3bc}.ev.neg{border-color:#d4685b}
-.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:6px;padding:0 7px;margin-right:6px;vertical-align:middle}
+.chip{background:var(--accent-soft);color:var(--pos-ink);border-radius:999px;padding:2px 10px;font-size:.85rem}
+.chip.big{background:var(--ink);color:#F2B544}
+.chipbtn{display:inline-flex;align-items:center;white-space:nowrap;min-height:40px;padding:6px 14px;margin:4px 6px 4px 0;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---------- 首頁 ---------- */
+.hero{padding:44px 0 8px}
+.hero h1{font-size:clamp(2.1rem,8vw,3.3rem);line-height:1.12;letter-spacing:-.02em;margin:0 0 .45em}
+.hero .lead{font-size:1.08rem;max-width:30em;margin:0;color:#33414E}
+.gcards{list-style:none;margin:28px 0 14px;padding:0;display:grid;grid-template-columns:1fr;gap:0;counter-reset:g;border-top:2px solid var(--ink)}
+.gcard{counter-increment:g;display:grid;align-content:start;grid-template-columns:2.2rem 1fr;column-gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.gcard::before{content:counter(g);grid-row:span 2;font-size:1.5rem;font-weight:800;line-height:1.2;color:var(--accent)}
+.gcard .gk{font-weight:800}
+.gcard .gt{font-size:.94rem;color:#33414E;line-height:1.65}
+@media (min-width:700px){.gcards{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}.gcard{border-bottom:0}}
+.gdet{border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:8px 0 14px;font-size:.92rem;background:#FAF9F5}
+.gdet summary{cursor:pointer;font-weight:700;color:var(--muted);min-height:36px;line-height:36px}
+.gdet ul{margin:.3em 0 .4em 1.1em;padding:0}.gdet li{margin:.3em 0}
+
+/* ---------- 一年 ---------- */
+.year{margin:8px 0 0;scroll-margin-top:10px}
+.yhead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;padding:18px 0 14px;border-bottom:2px solid var(--ink)}
+/* 這一行的專屬儀表：每週個案量和耗竭 */
+.meter{text-align:right;line-height:1.2;min-width:7.5em}
+.mlab{font-size:.78rem;color:var(--muted);font-weight:700}
+.mnum{font-size:2.2rem;font-weight:800;letter-spacing:-.02em}
+.mnum small{font-size:.9rem;font-weight:700}
+.mbar{height:6px;background:#E3DED3;border-radius:3px;margin:6px 0 3px;overflow:hidden}
+.mbar i{display:block;height:100%;background:#3F8F93}
+.mbar i.b2{background:#D99A2B}.mbar i.b3{background:#B5651D}.mbar i.b4{background:var(--ink)}
+.msub{font-size:.78rem;color:var(--muted)}
+.past .meter .mlab,.past .meter .mbar{display:none}
+.past .mnum{font-size:1rem}.past .mnum small{font-size:.72rem}
+.past .msub{font-size:.72rem}
+@media (min-width:900px){.mnum{font-size:2.7rem}}
+.agehead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.age{display:inline-flex;align-items:baseline;gap:4px;color:var(--ink)}
+.agen{font-size:4.4rem;font-weight:800;line-height:.9;letter-spacing:-.04em}
+.ageu{font-size:1.2rem;font-weight:700}
+.ymeta{margin-top:8px;font-size:.92rem;color:var(--muted);line-height:1.5}
+.bigtag{background:var(--ink);color:#F2B544;font-size:.8rem;font-weight:800;border-radius:4px;padding:3px 9px;letter-spacing:.08em}
+.goodtag{background:var(--accent-soft);color:var(--pos-ink);font-size:.8rem;font-weight:800;border-radius:4px;padding:3px 9px;letter-spacing:.08em}
+.evlist{margin-top:6px}
+.ev{position:relative;border-left:4px solid var(--line);padding:4px 0 4px 14px;margin:14px 0;font-size:1.02rem;line-height:1.7}
+.ev.pos{border-color:#3F8F93}.ev.flat{border-color:#B4BEC8}.ev.neg{border-color:#D99A2B}
+.tag{display:inline-block;font-size:.74rem;font-weight:800;border-radius:4px;padding:1px 7px;margin-right:8px;vertical-align:2px;letter-spacing:.06em}
 .tag.pos{background:var(--pos-bg);color:var(--pos-ink)}
 .tag.flat{background:var(--flat-bg);color:var(--flat-ink)}
 .tag.neg{background:var(--neg-bg);color:var(--neg-ink)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:10px;font-size:.88rem}
-.stats span b{color:var(--muted);font-weight:600;margin-right:4px}
-textarea{width:100%;min-height:96px;padding:10px;border-radius:10px;border:1px solid var(--line);
-  font:inherit;resize:vertical;background:#fff;color:var(--ink)}
-.q{font-size:1.08rem;font-weight:700;margin:.2em 0 .6em}
-.row{display:flex;gap:8px}.row .btn{margin:8px 0}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
-.link{background:none;border:none;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer;padding:6px 2px}
+.picked{margin-top:14px}
+.feel{margin:14px 0 6px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.feel .chipbtn{min-height:36px;padding:4px 12px}
+.yside{margin-top:10px}
+.radar{width:100%;max-width:360px;display:block;margin:6px auto 0}
+.radar .rg{fill:none;stroke:#D6D1C6;stroke-width:1}
+.radar .rnow{fill:rgba(47,111,115,.16);stroke:var(--accent);stroke-width:2}
+.radar .rghost{fill:none;stroke:#8A96A3;stroke-width:1.5;stroke-dasharray:4 3}
+.radar .rl{font-size:13px;fill:#46525D;font-family:var(--font)}
+.rdelta{text-align:center;margin:2px 0 8px}
+
+/* ---------- 大事記：過去的年份收成摘要 ---------- */
+.year.past{padding:2px 0 8px;border-bottom:1px solid var(--line);color:#3A4754}
+.past .yhead{padding:12px 0 2px;border-bottom:0}
+.past .agehead{gap:8px}
+.past .agen{font-size:1.75rem;letter-spacing:-.02em}
+.past .ageu{font-size:.9rem}
+.past .bigtag,.past .goodtag{font-size:.7rem;padding:1px 7px}
+.past .ymeta{margin-top:0;font-size:.8rem}
+.past .yside,.past .feel,.past .why,.past .rdelta,.past .slot{display:none}
+.past .ev{margin:6px 0;padding:1px 0 1px 10px;font-size:.9rem;line-height:1.6;border-left-width:3px}
+.past .tag{font-size:.68rem;padding:0 5px}
+.past .picked{margin-top:4px!important;font-size:.8rem}
+
+/* ---------- 操作列：手機固定在畫面底部 ---------- */
+#app.game{padding-bottom:120px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(244,242,236,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:2px solid var(--ink)}
+.dock .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:608px;margin:0 auto}
+.dock .acts .btn{margin:0;min-height:48px}
+.dock .acts .btn:only-child{grid-column:1 / -1}
+.dock .dnote{max-width:608px;margin:0 auto 6px;font-size:.8rem;color:var(--muted)}
+
+@media (min-width:900px){
+  #app{max-width:1080px;padding:0 28px 40px}
+  .agen{font-size:5.4rem}
+  .past .agen{font-size:1.9rem}
+  /* 桌機：左邊是大事記（含雷達圖），右邊專心做選擇 */
+  #app.game{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:40px;align-items:start;padding-bottom:40px}
+  #app.game>.topbar{grid-column:1 / -1}
+  #app.game>#feed{grid-column:1;min-width:0}
+  #app.game>#step{grid-column:2}
+  /* 選擇格跟著螢幕高度找位置：空間夠就落在中下段（上方留白：下方留白＝3：1），空間不夠就留白縮成 0、在格子裡捲 */
+  #app.game>#step{grid-row:2;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:auto;padding:16px 2px;scrollbar-width:thin}
+  #app.game>#step::before{content:'';flex:3 1 0}
+  #app.game>#step::after{content:'';flex:1 1 0}
+  #app.game>#step>*{flex:none}
+  #step .slot>.card{margin:0 0 12px;border-top:3px solid var(--accent)}
+  .dock{position:static;margin:0;padding:16px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:0 0 10px 10px;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dock .acts{grid-template-columns:1fr;max-width:none}
+  .dock .dnote{max-width:none;font-size:.84rem}
+  .yside .radar{max-width:340px;margin-left:0}
+  .yside .rdelta{text-align:left}
+}
+@media (min-width:900px) and (max-height:820px){
+  #step .opt{min-height:0;padding:8px 12px;margin:6px 0;line-height:1.5}
+  #step .opt .sub{font-size:.8rem}
+  #step .slot>.card{padding:14px}
+  #step .q{margin-bottom:.3em}
+  .dock{padding:12px}
+  .dock .acts .btn{min-height:44px}
+}
+
+/* ---------- 十年回顧、跳過的年份 ---------- */
+.recap{border:0;border-top:4px solid var(--ink);border-radius:0;background:#fff}
+.recap .rtitle{font-size:1.6rem;font-weight:800;line-height:1.2}
+.rclist{margin:.6em 0}
+.rcitem{display:flex;gap:.8em;padding:.35em 0;border-bottom:1px solid #EAE6DD;line-height:1.55}
+.rcage{flex:0 0 3.6em;font-weight:800;color:var(--ink)}
+.rcline{margin-top:10px;font-size:.95rem}.rcline b{color:var(--muted);font-weight:600}
+.skipnote{margin:12px 0 0;padding:10px 14px;background:#E9E6DE;border-radius:8px;font-size:.9rem}
+.skipnote .rcitem{border-color:#D8D3C8}
+
+/* ---------- 紀錄卡、時間軸 ---------- */
 .tl{margin:0;padding:0;list-style:none}
-.tl li{display:grid;grid-template-columns:3.2rem 1fr;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+.tl li{display:grid;grid-template-columns:3.4rem 1fr;gap:8px;padding:9px 0;border-top:1px solid #EAE6DD}
 .tl li:first-child{border-top:none}
 .tl .a{font-weight:800;color:var(--accent)}
+.tl li.hardrow .a{color:var(--neg-ink)}
 .tl .st{color:var(--muted);font-size:.82rem}
 .tl .e{font-size:.93rem;margin:2px 0}
 .dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.45em}
-.dot.pos{background:#5aa77a}.dot.flat{background:#aab3bc}.dot.neg{background:#d4685b}
-.ref{background:#faf9f5;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.dot.pos{background:#3F8F93}.dot.flat{background:#B4BEC8}.dot.neg{background:#D99A2B}
+.ref{background:#FAF9F5;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
 .ref .rq{font-weight:700;font-size:.92rem}
 .ref .ra{white-space:pre-wrap;margin-top:2px}
 .ref .skip{color:var(--muted)}
 .fam{list-style:none;margin:0;padding:0}
-.fam li{border-top:1px dashed var(--line);padding:10px 0}
+.fam li{border-top:1px solid #EAE6DD;padding:10px 0}
 .fam li:first-child{border-top:none}
 .fam .k{font-weight:700;color:var(--accent)}
 .fam a{color:var(--accent);word-break:break-all}
-.tip{background:#f3f6f6;border:1px solid #cfdcdc;border-radius:12px;padding:10px 14px;font-size:.92rem;margin:12px 0}
-.chipbtn{display:inline-block;min-height:40px;padding:6px 12px;margin:4px 6px 4px 0;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
-.chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.feel{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
-.why{width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:16px;margin-top:6px;background:#fff;color:var(--ink)}
-.ice{background:#fbf6e6;border:1px solid #e8dcae;border-radius:12px;padding:10px 14px;font-size:.95rem;margin:12px 0}
-.topbar{position:relative}
-.burger{background:none;border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:40px;font-size:1.2rem;color:var(--ink);cursor:pointer}
-.menu{position:absolute;right:0;top:46px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:15;min-width:230px;padding:6px}
-.menu button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:none;background:none;font:inherit;color:var(--ink);cursor:pointer;border-radius:8px}
-.menu button:hover{background:var(--accent-soft)}
-.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
-.sw input{width:24px;height:24px;flex:none}
-.ai{background:#f3f6f6;border:1px solid #cfdcdc;border-radius:12px;padding:12px 14px;white-space:pre-wrap;font-size:.95rem;margin-top:8px}
-.hide{display:none!important}
-.overlay{position:fixed;inset:0;background:rgba(34,42,49,.45);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:20}
-.sheet{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:16px;margin:auto}
+.ai{background:#F3F6F6;border:1px solid #CFDCDC;border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0;white-space:pre-wrap}
+.ice{background:#FBF6E6;border:1px solid #E8DCAE;border-radius:8px;padding:10px 14px;font-size:.95rem;margin:12px 0}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #EAE6DD}
+.sw input{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+
+/* ---------- 對話框 ---------- */
+.overlay{position:fixed;inset:0;background:rgba(34,42,49,.5);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:20}
+.sheet{background:#fff;border-radius:10px;max-width:640px;width:100%;padding:18px;margin:auto}
 .sheet ul{margin:.3em 0 .8em 1.1em;padding:0;font-size:.9rem}
 .sheet li{margin:.35em 0}
 .sheet a{word-break:break-all;color:var(--accent)}
 .sheet .srcn{font-weight:700}
-@media (min-width:700px){#app{padding-top:28px}}
+.sheet h3{margin-top:1em}
+.icesheet{max-width:440px;margin-top:16vh;text-align:left;border-top:4px solid var(--accent)}
+.icesheet h2{margin:.2em 0 .1em}
+.iceq{font-size:1.08rem;font-weight:700;margin:8px 0 12px}
+
 @media print{
   body{background:#fff}
-  .noprint,.topbar,.btn,.link{display:none!important}
+  .noprint,.topbar,.btn,.link,.dock{display:none!important}
   .card{border:1px solid #bbb;break-inside:avoid-page}
   #app{max-width:none;padding:0}
   .tl li{break-inside:avoid}
@@ -112,7 +234,7 @@ textarea{width:100%;min-height:96px;padding:10px;border-radius:10px;border:1px s
 /* ===== 預設值：玩家可以在右上角 ☰ 的「設定」裡改 ===== */
 var CONFIG={
   REFLECT_INPUT:true,   /* 反思題與「為什麼選它」的輸入框。false＝只顯示題目 */
-  ICEBREAK:true         /* 遊戲中途隨機出現「跟旁邊的人聊一句」 */
+  ICEBREAK:true         /* 遊戲中途偶爾跳出對話框，記下玩到目前的感受（可留白） */
 };
 </script>
 
@@ -129,7 +251,10 @@ var BAL={
   noRenew:.22,       /* 約聘滿一年後，每年不續約的機率 */
   gradP:{counsel:[.38,.5],clinical:[.32,.44],other:[.65,.72]},
   lateP:[.15,.15],   /* 論文延畢：一般所／實習後 */
-  hireFloor:.25
+  hireFloor:.25,
+  swing:1.5,         /* 起伏倍率：每件事對四個面向的影響放大 1.5 倍 */
+  regress:.35,       /* 每一年各面向往中間回一格的基礎機率；離 5 越遠越容易被拉回 */
+  lifeNeg:1.4        /* 工作正在卡住（精力或意義感很低）的年份，生活難關的權重倍率：壞事會一起來 */
 };
 
 /* ---------- 亂數（可帶種子，供驗收重現） ---------- */
@@ -152,9 +277,57 @@ function makeRng(seed){
 }
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
 var STAT_KEYS=['energy','money','support','meaning'];
-function fxApply(s,fx){if(!fx)return;STAT_KEYS.forEach(function(k){if(fx[k])s.stats[k]=clamp(s.stats[k]+fx[k],0,10);});}
+/* 起伏放大：事件的增減乘上 swing（raw＝不放大，用在起點背景） */
+function fxApply(s,fx,raw){if(!fx)return;STAT_KEYS.forEach(function(k){if(fx[k]){var v=fx[k];if(!raw)v=(v>0?1:-1)*Math.round(Math.abs(v)*BAL.swing);s.stats[k]=clamp(s.stats[k]+v,0,10);}});}
+/* 雷達：四個面向（0–10） */
+var RADAR_LABELS=['精力','經濟','支持','意義感'];
+function radar(s){return STAT_KEYS.map(function(k){return s.stats[k];});}
 /* 在組織裡上班（不是自己接案） */
 function inOrg(s){var j=s.job;return !!(j&&!j.temp&&j.contract!=='自行接案'&&j.setting!=='mobile');}
+
+/* ===================== 職業包：心輔這一行 =====================
+   換成別的職業時，主要改這一區：
+   1. 時鐘：這一行的階段和門檻（大四→研究所→實習→國考→執業第幾年→帶人）
+   2. 專屬儀表：每週個案量和耗竭（這一行的核心資源，和它崩壞的樣子）
+   3. 只有這一行才有的兩難（DIL）
+   4. 同一件人生大事，在這一行的代價（人生撞進晤談室：x1–x5）
+   ============================================================= */
+/* 在助人現場：在助人場域有正式工作（有證照，或還沒證照的助理），或正在實習 */
+function helping(s){var j=s.job;if(s.phase==='grad')return !!s.inIntern;return !!(s.phase==='work'&&j&&!j.temp&&SETTINGS[j.setting].help);}
+function fullHelper(s){return helping(s)&&s.phase==='work'&&s.licensed;}
+function recent(s,id){return s.seenAt[id]!=null&&s.age-s.seenAt[id]<=2;}
+/* 每週個案量（遊戲設定，不是統計） */
+var CASES={school:22,univ:18,community:20,hospital:24,clinic:14,eap:12,mobile:26};
+function casesFor(s,rng){
+  if(s.phase==='grad')return s.inIntern?8:0;
+  if(!helping(s))return 0;
+  var j=s.job,b=CASES[j.setting]||16;
+  if(j.setting==='clinic'&&j.contract==='自行接案')b=10+Math.min(10,j.years*3);
+  if(!s.licensed)b=6;
+  if(s.supv==='clinical')b-=6;if(s.supv==='admin')b-=10;
+  if((s.extraCasesUntil||0)>=s.age)b+=s.extraCases||0;
+  if((s.lightUntil||0)>=s.age)b-=8;
+  return Math.max(3,b+Math.round(rng.next()*6-3));
+}
+/* 耗竭（0–100）：個案量超過每週 14 位就累積；高風險個案、支持不夠會加速；督導、休假會降 */
+var HEAVY=['in3','w9','bg1','bg2','w8','mo3','ho4','un4','sc2','un2','co4','nl2','sv2'];
+var REST=['w21','w22','a6','w19','a10'];
+function burnWord(b){return b<30?'還好':b<55?'在累積':b<80?'同理疲乏':'快撐不住';}
+function burnTick(g,evs){
+  var s=g.s,d;
+  if(s.cases>0){
+    d=(s.cases-14)*1.8;
+    evs.forEach(function(e){if(HEAVY.indexOf(e.id)>=0)d+=6;});
+    if(s.stats.support<=3)d+=5;else if(s.stats.support>=7)d-=4;
+    if(s.flags.goodSup)d-=3;
+    if(s.supv==='admin')d+=3;
+    d+=g.rng.next()*6-3;
+  }else d=-15;
+  evs.forEach(function(e){if(REST.indexOf(e.id)>=0)d-=10;});
+  s.burn=clamp(Math.round(s.burn+d),0,100);
+  s.maxBurn=Math.max(s.maxBurn,s.burn);s.maxCases=Math.max(s.maxCases,s.cases);
+  if(s.burn>=60)fxApply(s,{energy:-1},true);
+}
 
 /* ---------- 起點背景（只用情境，不用統計；不碰性別、族群、身心狀況） ---------- */
 var FAMILY=[
@@ -224,9 +397,10 @@ function statusText(s){
   if(!j){return s.preExam?'研究所畢業，準備國考':'找工作中';}
   var st=SETTINGS[j.setting];
   if(j.temp)return st.title+'（同時在找下一步）';
-  if(j.contract==='自行接案'&&j.setting==='clinic')return roleTitle(s);
-  if(j.setting==='mobile')return roleTitle(s)+'・同時跑幾個學校與機構・按場次計酬';
-  return roleTitle(s)+'・'+st.name+'・'+j.contract;
+  var lt=(s.licensed&&st.help)?'・執業第 '+Math.max(1,s.yearsLic)+' 年'+(s.supv==='clinical'?'・兼臨床督導':s.supv==='admin'?'・兼行政主管':''):'';
+  if(j.contract==='自行接案'&&j.setting==='clinic')return roleTitle(s)+lt;
+  if(j.setting==='mobile')return roleTitle(s)+'・同時跑幾個學校與機構・按場次計酬'+lt;
+  return roleTitle(s)+'・'+st.name+'・'+j.contract+lt;
 }
 function statWords(s){
   var e=s.stats;
@@ -291,7 +465,7 @@ E('pre3','pos',1,{ph:['work'],pre:true,text:'老同學約好一起讀書、互�
 /* 任一工作狀態 */
 E('a1','flat',1.3,{ph:['work'],any:true,text:'這一年過得很平順，行事曆像一張被重複使用的表格。'});
 E('a2','flat',1,{ph:['work'],any:true,when:function(s){return !!s.job;},text:'同事換了幾位，你的座位、午餐店和通勤路線都沒有變。'});
-E('a3','neg',1,{ph:['work'],any:true,when:function(s){return s.age>=24;},text:'租約到期、房租調漲，你花了好一陣子重新找住處。',fx:{money:-1,energy:-1}});
+E('a3','neg',1,{ph:['work'],any:true,life:true,when:function(s){return s.age>=24;},text:'租約到期、房租調漲，你花了好一陣子重新找住處。',fx:{money:-1,energy:-1}});
 E('a4','flat',1,{ph:['work'],any:true,text:'朋友們的生活階段開始分岔，聚會的頻率慢慢變少。',fx:{support:-1}});
 E('a5','pos',1,{ph:['work'],any:true,text:'久違的老同學聯絡你，約了一次很長的晚餐，你們聊了各自走到哪裡。',fx:{support:1}});
 E('a6','pos',.9,{ph:['work'],any:true,text:'你固定了每週一次的運動，一開始只是想睡得好一點。',fx:{energy:1}});
@@ -312,7 +486,7 @@ E('w2','neg',1,{ph:['work'],when:function(s){return s.stats.energy<=4;},wf:funct
 E('w3','pos',1,{ph:['work'],lic:true,when:function(s){return !s.flags.goodSup;},text:'你在一個外部的督導團體遇到一位前輩，他的提問讓你重新看見自己的工作。',fx:{support:2},set:'goodSup'});
 E('w4','neg',.8,{ph:['work'],lic:true,when:inOrg,text:'你和單位裡的督導理念不太一樣，每次討論完都覺得更累。',fx:{support:-1,energy:-1}});
 E('w5','neg',.8,{ph:['work'],when:function(s){return inOrg(s)&&s.workYears>=1;},text:'年度考核之後，薪資沒有明顯變化，你開始在心裡默默和同學比較。',fx:{money:-1,meaning:-1}});
-E('w6','pos',1,{ph:['work'],lic:true,when:function(s){return s.age>=29;},text:'你第一次被請去帶實習生，看著對方慢慢長出自己的語氣。',fx:{meaning:1}});
+E('w6','pos',1,{ph:['work'],lic:true,when:function(s){return s.yearsLic>=3&&!s.supv;},text:'你第一次被請去帶實習生，看著對方慢慢長出自己的語氣。',fx:{meaning:1}});
 E('w7','pos',1,{ph:['work'],when:function(s){return s.workYears>=1;},text:'你被邀請到學校分享工作經驗，課後有人跑來問問題，你想起了自己的大四。',fx:{meaning:1}});
 E('w8','neg',.8,{ph:['work'],lic:true,text:'一位持續晤談的個案突然不再出現，你反覆想自己是不是漏掉了什麼。',fx:{energy:-1,meaning:-1}});
 E('w9','neg',.8,{ph:['work'],lic:true,text:'你處理完一位高風險的個案後，隔天整個人都很疲憊，很需要找督導談一談。',fx:{energy:-1},set:'needSup'});
@@ -334,7 +508,37 @@ E('sl1','flat',.8,{ph:['work'],when:function(s){return s.age>=26&&!s.flags.slash
 E('sl2','pos',1,{ph:['work'],when:function(s){return s.flags.slash;},text:'你寫的一篇專欄被轉傳，有人來信說那篇文章陪他度過了一段時間。',fx:{meaning:1}});
 E('sl3','neg',1,{ph:['work'],when:function(s){return s.flags.slash;},text:'主業和副業的時間撞在一起，你連續幾個週末都在趕稿和備課。',fx:{energy:-1}});
 E('sl4','flat',1,{ph:['work'],when:function(s){return s.flags.slash;},once:true,text:'朋友問你到底是做什麼的，你想了一下，給了三個不同的答案。'});
-E('care1','neg',.6,{ph:['work'],any:true,when:function(s){return s.age>=28&&s.age<=38&&s.careDone<1&&inOrg(s);},once:true,text:'家裡有長輩需要人照顧，家人們開了一次很長的會，誰負責什麼，結論還沒有出來。',fx:{energy:-1},fn:function(g){g.s.needDecision='care';}});
+/* 2026-12 改版補的難關：工作上卡住人的事，和少數幾件撞進來的生活意外（不放結婚、收入，維持只看工作者這個角色） */
+E('bg1','neg',.55,{ph:['work'],lic:true,once:true,when:function(s){return inOrg(s)&&s.age>=26;},text:'一位個案的家人向單位申訴，說你處理得不夠好。你寫了好幾份說明、調出所有紀錄，單位最後沒有懲處，但那幾個月你每次晤談都很緊繃。',fx:{energy:-2,meaning:-1}});
+E('bg2','neg',.5,{ph:['work'],lic:true,once:true,text:'一位個案在會談室裡情緒失控，對你大吼、摔了東西。事後單位補了安全流程，你卻好一陣子不太敢一個人留在會談室。',fx:{energy:-2,support:-1}});
+E('bg3','neg',.45,{ph:['work'],once:true,when:function(s){return inOrg(s)&&s.job.contract==='約聘'&&s.job.years>=1&&['community','ngo','eap','univ'].indexOf(s.job.setting)>=0;},text:'方案經費今年沒有通過，整個方案要收掉，你的位置也跟著沒了。你花了一個月，把個案一一轉介出去。',fx:{money:-1,meaning:-1},fn:function(g){g.s.job=null;}});
+E('bg4','neg',.6,{ph:['work'],once:true,when:function(s){return inOrg(s)&&s.workYears>=2;},text:'新主管要求每個月的量多一半。你在會議上提出疑慮，之後好幾個會議都沒有再找你。',fx:{support:-2,meaning:-1}});
+E('bg5','neg',.5,{ph:['work','grad'],once:true,when:function(s){return s.age>=24&&s.stats.energy<=4;},wf:function(s){return 1+(5-s.stats.energy)*.3;},text:'你開始在週日晚上失眠，想到隔天就胃痛。去看了醫生，醫生建議你先把手上的事減下來。',fx:{energy:-2,meaning:-1}});
+E('bg6','neg',.3,{ph:['work','grad','gap'],any:true,once:true,life:true,when:function(s){return s.age>=24;},text:'家裡一位很親的長輩過世了。辦完後事回到日常，你第一次發現，陪別人哀傷和自己哀傷，完全是兩回事。',fx:{support:-1,meaning:-1,energy:-1}});
+E('bg7','neg',.3,{ph:['work','grad','gap'],any:true,once:true,life:true,when:function(s){return s.age>=23;},text:function(s){return '騎車'+(s.phase==='grad'?'去學校':'去上班')+'的路上被擦撞，人沒有大礙，但休養了一個月，手上的事全部往後延。';},fx:{energy:-2,money:-1}});
+E('bg10','neg',.5,{ph:['grad'],once:true,when:function(s){return s.gradStage&&s.gradStage!=='y1';},text:'指導教授突然離開學校，你得換一位指導教授，論文題目幾乎要從頭來過。',fx:{energy:-1,meaning:-2}});
+E('bg8','neg',.5,{ph:['work'],once:true,when:function(s){return inOrg(s)&&s.job.years>=1;},text:'單位組織重整，你的部門被併掉。你被留了下來，但換了一份完全不熟的工作內容，和一位不認識你的主管。',fx:{meaning:-2,support:-1}});
+E('bg9','neg',.6,{ph:['work','gap'],any:true,once:true,when:function(s){return s.age>=24&&(!s.job||s.job.temp)&&!s.preExam;},text:'找了大半年的工作都沒有結果，存款快見底，你搬回家住了一段時間。家人沒有多問，你卻每天都覺得要解釋什麼。',fx:{money:-1,meaning:-2,support:-1}});
+/* 職業包・時鐘：執業之後的階段 */
+E('nl1','flat',1.4,{ph:['work'],once:true,when:function(s){return fullHelper(s)&&s.yearsLic<=1;},text:'第一年獨立接案，你每次晤談前都把可能的狀況在腦中跑一遍，結束後再花半小時寫紀錄。'});
+E('nl2','neg',1.1,{ph:['work'],once:true,when:function(s){return fullHelper(s)&&s.yearsLic<=1;},text:'你第一次一個人面對一位高風險的個案。照流程處理完，回家後你把整段對話在腦中重播了好幾遍。',fx:{energy:-1}});
+E('ce1','neg',.9,{ph:['work'],once:true,when:function(s){return s.licensed&&s.yearsLic>=4;},text:'六年一次的執照更新快到了，你才發現繼續教育的學分還差一截，接下來幾個週末都塞滿了研習。',fx:{energy:-1,money:-1}});
+E('sv1','pos',1.3,{ph:['work'],once:true,when:function(s){return s.supv==='clinical'&&fullHelper(s);},text:function(s){return '你帶的實習生第一次獨自帶團體，現場冷場了好一陣子。結束後他躲進洗手間，你在門外等他'+(s.seen.in2?'，想起很多年前，那個在洗手間待了很久的自己。':'，想起自己剛開始的樣子。');},fx:{meaning:1,support:1}});
+E('sv2','neg',1,{ph:['work'],when:function(s){return s.supv==='clinical'&&fullHelper(s);},text:'你督導的新進心理師接到一個很難的個案，每週都來找你討論。你發現自己扛的，不只是自己的個案量。',fx:{energy:-1}});
+E('sv3','neg',1,{ph:['work'],when:function(s){return s.supv==='admin'&&inOrg(s);},text:'評鑑前一個月，大家開始叫你「主任」，你每天卻都在補別人的文件。',fx:{energy:-1,meaning:-1}});
+E('sv4','neg',.8,{ph:['work'],once:true,when:function(s){return s.supv==='admin'&&inOrg(s);},text:'你得在會議上宣布明年少一個約聘名額。散會後，那位同事沒有看你。',fx:{support:-2}});
+E('sv5','pos',1,{ph:['work'],once:true,when:function(s){return s.supv==='admin'&&inOrg(s);},text:'你爭取到一筆經費，讓同仁每個月都有外部督導。有人在走廊上跟你說謝謝。',fx:{support:1,meaning:1}});
+/* 職業包・儀表崩壞的樣子：同理疲乏 */
+E('cf1','neg',1,{ph:['work'],when:function(s){return helping(s)&&s.burn>=55;},wf:function(s){return 1+(s.burn-55)/15;},text:'一位個案講到很痛的地方，你發現自己心裡沒有起伏，只在想下一個時段要談什麼。',fx:{meaning:-2}});
+E('cf2','neg',1,{ph:['work'],when:function(s){return helping(s)&&s.burn>=55;},wf:function(s){return 1+(s.burn-55)/15;},text:'你開始害怕手機響。下班後看到單位群組跳出通知，胃會先縮一下。',fx:{energy:-1}});
+E('cf3','flat',.9,{ph:['work'],once:true,when:function(s){return helping(s)&&s.burn>=45;},text:'朋友跟你抱怨工作，你下意識用晤談的語氣回他。他笑著說：「你可以先不用當心理師沒關係。」',fx:{support:1}});
+/* 職業包・人生撞進晤談室：同一件人生大事，在這一行的代價 */
+E('x1','neg',3,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&recent(s,'bg6');},text:'長輩過世後沒多久，一位個案談起失去奶奶。你聽到一半眼眶熱了，得停下來喝一口水。那週的督導時間，你談的是你自己。',fx:{energy:-1,support:1}});
+E('x2','neg',3,{ph:['work'],once:true,when:function(s){return helping(s)&&recent(s,'care1');},text:'你一邊排家人的回診，一邊聽個案說照顧爸媽有多累。下班後，你分不太清楚哪些累是他的、哪些是你的。',fx:{energy:-1}});
+E('x3','neg',2.5,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&(recent(s,'bg5')||s.burn>=70);},text:'晤談時你恍神了幾秒，個案停下來問：「你還好嗎？」你說還好，心裡知道不太好。',fx:{meaning:-1}});
+E('x4','flat',3,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&recent(s,'bg7');},text:'你拄著拐杖回到會談室。個案第一句話是問你的腳，你突然不太知道，怎麼當那個被關心的人。'});
+E('x5','flat',3,{ph:['work'],once:true,when:function(s){return helping(s)&&recent(s,'fam2');},text:'個案說他為了家裡，放棄了想念的科系。你點著頭，想起自己那個月多接的那份工作。',fx:{meaning:1}});
+E('care1','neg',.6,{ph:['work'],any:true,life:true,when:function(s){return s.age>=28&&s.age<=38&&s.careDone<1&&inOrg(s);},once:true,text:'家裡有長輩需要人照顧，家人們開了一次很長的會，誰負責什麼，結論還沒有出來。',fx:{energy:-1},fn:function(g){g.s.needDecision='care';}});
 
 /* 學校 */
 E('sc1','pos',1,{ph:['work'],st:['school'],text:'畢業典禮那天，一位你陪了好幾年的學生塞給你一張卡片，上面只有幾行字。',fx:{meaning:1}});
@@ -414,9 +618,11 @@ function newState(bg){
     firstJobAge:null,pending:[],pendingGrad:null,seen:{},flags:{},log:[],choices:[],reflections:[],rdone:{},
     neg:0,pos:0,flat:0,examAttempts:0,retake:false,preExam:false,gradStage:null,inIntern:false,
     internSetting:null,shown:{},needDecision:null,askedGrad:false,careDone:0,
-    justEntered:false,lastNeg:0,everRealJob:false
+    justEntered:false,lastNeg:0,everRealJob:false,decBig:{},
+    cases:0,burn:0,maxBurn:0,maxCases:0,supv:null,dq:[],dilDone:{},seenAt:{}
   };
-  fxApply(s,{money:bg.money.money||0,energy:bg.money.energy||0});
+  fxApply(s,{money:bg.money.money||0,energy:bg.money.energy||0},true);
+  s.radar0=radar(s);s.radarPrev=s.radar0;
   return s;
 }
 
@@ -467,6 +673,15 @@ function weightOf(s,e,evs,wantTone){
     if(s.lastNeg>=2)w*=BAL.pity;
   }
   if(e.tag==='load'&&s.bg.trait.k==='duty')w*=1.4;
+  /* 工作卡住的年份（精力或意義感很低），生活的難關比較容易一起來 */
+  if(e.life&&e.tone==='neg'&&(s.stats.energy<=3||s.stats.meaning<=3))w*=BAL.lifeNeg;
+  /* 每個十年保證兩個大難關：十年過了一半還不到兩個，這個年紀該來的事加重；到了 x7 歲還是 0 個，再加重 */
+  var dec=Math.floor(s.age/10),nb=s.decBig[dec]||0;
+  if(SIG[dec]&&SIG[dec].indexOf(e.id)>=0){
+    if(nb<2&&s.age%10>=5)w*=(s.age%10>=7)?(nb===0?10:7):4;
+    /* 連續四年以上沒有大難關，也加重（避免一大段人生平到看不見） */
+    else if(s.age-(s.lastHardAge||22)>=4)w*=3;
+  }
   if(s.seen[e.id])w*=.35;
   var same=0;evs.forEach(function(x){if(x.tone===e.tone)same++;});
   if(same>0)w*=.5;
@@ -481,10 +696,16 @@ function pickEvent(g,evs,wantTone){
 function materialize(g,e){
   var s=g.s;
   var text=typeof e.text==='function'?e.text(s):e.text;
-  s.seen[e.id]=(s.seen[e.id]||0)+1;
+  s.seen[e.id]=(s.seen[e.id]||0)+1;s.seenAt[e.id]=s.age;
   if(e.fn)e.fn(g);
-  return {id:e.id,tone:e.tone,text:text,fx:e.fx,set:e.set};
+  return {id:e.id,tone:e.tone,text:text,fx:e.fx,set:e.set,big:BIG_IDS.indexOf(e.id)>=0};
 }
+/* 大難關：真正卡住人生的事。系統事件（落榜、不續約、國考沒上…）在產生時直接標 big */
+var BIG_IDS=['in3','in5','w19','w20','care1','bg1','bg2','bg3','bg4','bg5','bg6','bg7','bg8','bg9','bg10'];
+/* 中等的好事：跳的時候偶爾停下來 */
+var GOOD_IDS=['in6','sc1','un1','co1','cl1','mo6','w3','w6','sl2','ho1','gr8','a9','ea1','ux1'];
+/* 每個十年保證大難關時加重的事件（要在那個年紀可能發生） */
+var SIG={2:['in3','in5','w19','w20','bg5','bg6','bg7','bg9','bg10'],3:['w19','w20','care1','bg1','bg2','bg3','bg4','bg5','bg6','bg7','bg8','bg9']};
 
 /* ---------- 研究所與實習 ---------- */
 function resolveGrad(g,M){
@@ -496,11 +717,11 @@ function resolveGrad(g,M){
   if(ok){
     s.phase='grad';s.track=pg.track;s.gradStage='y1';s.inIntern=false;s.justEntered=true;
     s.preExam=false;s.job=null;
-    M.push({tone:'pos',text:(wl?'備取之後，你接到了遞補的通知：':'放榜了，榜單上有你的名字：')+tn+'。',fx:{meaning:1,support:1}});
+    M.push({big:true,tone:'pos',text:(wl?'備取之後，你接到了遞補的通知：':'放榜了，榜單上有你的名字：')+tn+'。',fx:{meaning:1,support:1}});
   }else{
     if(s.phase==='senior'){s.phase='gap';s.job={setting:'temp',contract:'兼職',years:0,temp:true};if(s.firstJobAge==null)s.firstJobAge=s.age;}
     var keep=s.phase==='work'&&s.job&&!s.job.temp;
-    M.push({tone:'neg',text:'放榜那天，'+tn+'的榜單上沒有你的名字。'+(wl?'你曾是備取，但最後沒有遞補到你。':'')+(keep?'你照常去上班，只是那天特別安靜。':'你把手機放下，過了好一陣子才回家人的訊息。'),fx:{meaning:-1,energy:-1}});
+    M.push({big:true,tone:'neg',text:'放榜那天，'+tn+'的榜單上沒有你的名字。'+(wl?'你曾是備取，但最後沒有遞補到你。':'')+(keep?'你照常去上班，只是那天特別安靜。':'你把手機放下，過了好一陣子才回家人的訊息。'),fx:{meaning:-1,energy:-1}});
   }
 }
 function internApply(g,M){
@@ -522,7 +743,7 @@ function internApply(g,M){
     M.push({tone:rejected?'flat':'pos',text:'你拿到了實習機會：'+siteName[got]+'。明年開始為期一年的全職實習。',fx:{meaning:1}});
   }else{
     s.internDelayed=true;
-    M.push({tone:'neg',text:'兩間實習的申請都沒有成功。你決定先修完其他學分、兼職，明年再申請，比同學慢了一年。',fx:{meaning:-1,money:-1}});
+    M.push({big:true,tone:'neg',text:'兩間實習的申請都沒有成功。你決定先修完其他學分、兼職，明年再申請，比同學慢了一年。',fx:{meaning:-1,money:-1}});
   }
 }
 function gradTick(g,M){
@@ -542,14 +763,14 @@ function afterCoursework(g,M,pLate){
   var s=g.s;
   if(g.rng.chance(pLate)){
     s.gradStage='wrap2';
-    M.push({tone:'neg',text:'口試前被要求大幅修改論文，你得再多撐一年才能畢業。',fx:{energy:-1,money:-1}});
+    M.push({big:true,tone:'neg',text:'口試前被要求大幅修改論文，你得再多撐一年才能畢業。',fx:{energy:-1,money:-1}});
   }else{s.gradStage='wrap';graduate(g,M);}
 }
 function graduate(g,M){
   var s=g.s;
   s.hasMaster=true;s.phase='work';s.job=null;s.inIntern=false;s.gradStage=null;
   var lic=s.track==='counsel'||s.track==='clinical';
-  M.push({tone:'pos',text:'口試通過，你站在系辦公室門口拍了一張畢業照。',fx:{meaning:1}});
+  M.push({big:true,tone:'pos',text:'口試通過，你站在系辦公室門口拍了一張畢業照。',fx:{meaning:1}});
   if(lic){s.preExam=true;examRoll(g,M);}
 }
 function examRoll(g,M){
@@ -558,11 +779,11 @@ function examRoll(g,M){
   var p=s.examAttempts===1?.8:.7;
   if(rng.chance(p)){
     s.licensed=true;s.licType=s.track;s.preExam=false;s.retake=false;
-    M.push({tone:'pos',text:'心理師高考放榜，你在榜單上找到自己的名字，反覆確認了好幾次。',fx:{meaning:2,support:1}});
+    M.push({big:true,tone:'pos',text:'心理師高考放榜，你在榜單上找到自己的名字，反覆確認了好幾次。',fx:{meaning:2,support:1}});
     if(s.job&&s.job.assist){s.job.assist=false;}
   }else{
     s.licensed=false;
-    M.push({tone:'neg',text:'心理師高考放榜那天，榜單上沒有你的名字。',fx:{meaning:-1,energy:-1}});
+    M.push({big:true,tone:'neg',text:'心理師高考放榜那天，榜單上沒有你的名字。',fx:{meaning:-1,energy:-1}});
     s.needExamDecision=true;
   }
 }
@@ -570,25 +791,30 @@ function examRoll(g,M){
 /* ---------- 工作年 ---------- */
 function workTick(g,M){
   var s=g.s,rng=g.rng,j=s.job;
+  /* 儀表崩壞：耗竭到 80 以上，第一線撐不住了 */
+  if(fullHelper(s)&&s.burn>=80&&s.age-(s.burnoutAge||0)>=4){
+    s.burnoutAge=s.age;s.dq.unshift('burnout');
+    M.push({big:true,id:'bo1',tone:'neg',text:'某個星期一早上，你坐在機車上，怎麼樣都沒辦法走進單位。你請了假，第一次以個案的身分，坐進別人的會談室。',fx:{energy:-2,meaning:-2}});
+  }
   if(s.retake&&!s.licensed){
     s.examAttempts++;
     if(rng.chance(.7)){
       s.licensed=true;s.licType=s.track;s.retake=false;
-      M.push({tone:'pos',text:'這一次，你在榜單上找到了自己的名字。'+(j&&!j.temp&&SETTINGS[j.setting].lic?'單位幫你辦理了職稱調整。':''),fx:{meaning:2,support:1}});
+      M.push({big:true,tone:'pos',text:'這一次，你在榜單上找到了自己的名字。'+(j&&!j.temp&&SETTINGS[j.setting].lic?'單位幫你辦理了職稱調整。':''),fx:{meaning:2,support:1}});
       if(j&&j.assist)j.assist=false;
     }else{
-      if(s.examAttempts>=3){s.retake=false;M.push({tone:'neg',text:'又一次，榜單上沒有你的名字。你決定把重心放在別的地方。',fx:{meaning:-1,energy:-1}});}
-      else M.push({tone:'neg',text:'榜單上又沒有你的名字，你把下一年的報名日期寫進了行事曆。',fx:{meaning:-1}});
+      if(s.examAttempts>=3){s.retake=false;M.push({big:true,tone:'neg',text:'又一次，榜單上沒有你的名字。你決定把重心放在別的地方。',fx:{meaning:-1,energy:-1}});}
+      else M.push({big:true,tone:'neg',text:'榜單上又沒有你的名字，你把下一年的報名日期寫進了行事曆。',fx:{meaning:-1}});
     }
   }
   if(j&&j.setting==='mobile'&&j.years>=1){
-    if(rng.chance(.3))M.push({tone:'neg',text:'一間合作的學校今年沒有續約，你的行程空出一大塊，收入也跟著少了一截。',fx:{money:-1}});
+    if(rng.chance(.3))M.push({big:true,tone:'neg',text:'一間合作的學校今年沒有續約，你的行程空出一大塊，收入也跟著少了一截。',fx:{money:-1}});
     else if(rng.chance(.3))M.push({tone:'pos',text:'又有一間學校主動來問合作，你的行事曆又滿了一點。',fx:{money:1}});
   }
   if(j&&!j.temp&&j.contract==='約聘'&&j.years>=1){
     if(rng.chance(BAL.noRenew)){
       s.job=null;
-      M.push({tone:'neg',text:'約聘到期，單位沒有續約的計畫；預算與員額不是你能決定的事。你把桌上的東西裝進一個紙箱。',fx:{money:-1,meaning:-1}});
+      M.push({big:true,tone:'neg',text:'約聘到期，單位沒有續約的計畫；預算與員額不是你能決定的事。你把桌上的東西裝進一個紙箱。',fx:{money:-1,meaning:-1}});
     }else if(rng.chance(.35)){
       M.push({tone:'flat',text:'約聘續約，你簽了新的一年。'});
     }
@@ -641,7 +867,7 @@ function applyJob(g,k){
   if(ok){
     var contract=pickContract(rng,k);
     var assist=st.lic&&!s.licensed;
-    s.job={setting:k,contract:contract,years:0,temp:false,assist:assist};
+    s.job={setting:k,contract:contract,years:0,temp:false,assist:assist};s.supv=null;
     if(s.firstJobAge==null)s.firstJobAge=s.age+1;
     var tx='你錄取了'+st.name+'，職稱是'+(assist?'助理或專案人員':roleTitle(s))+'。';
     if(contract==='約聘')tx+='合約是約聘性質，是否續約要看預算與員額。';
@@ -649,15 +875,16 @@ function applyJob(g,k){
     else if(contract==='自行接案')tx+='收入全看你接到多少案子。';
     else if(contract==='按場次計酬')tx+='收入按場次算，合作的單位多就忙，案量少收入就跟著少；勞健保要自己處理。';
     else tx+='是有編制的正式職缺。';
-    s.pending.push({tone:'pos',text:tx,fx:{meaning:1,money:1}});
+    s.pending.push({tone:'pos',big:!s.everRealJob,text:tx,fx:{meaning:1,money:1}});
   }else{
     var tx2='投出的履歷沒有下文，或在面試後收到了「很可惜」的通知：'+st.name+'。';
     if(keep){
       s.pending.push({tone:'flat',text:tx2+'你繼續待在原本的位置。'});
     }else{
+      var wasTemp=!!(s.job&&s.job.temp);
       s.job={setting:'temp',contract:'兼職',years:0,temp:true};
       if(s.firstJobAge==null)s.firstJobAge=s.age+1;
-      s.pending.push({tone:'neg',text:tx2+'你先接了兼職與臨時的工作，一邊繼續找。',fx:{meaning:-1}});
+      s.pending.push({big:!wasTemp,tone:'neg',text:tx2+'你先接了兼職與臨時的工作，一邊繼續找。',fx:{meaning:-1}});
     }
   }
 }
@@ -712,11 +939,11 @@ function decisionCare(g){
   return {id:'care',title:'家人需要照顧：你要怎麼調整？',options:[
     {label:'向單位申請調整工時或改為部分工時',sub:'收入會下降，單位不一定同意',act:function(g){
       gamble(g,.65,{tone:'flat',text:'單位同意讓你調整工時，收入少了一些，但你有了一點時間陪家人。',fx:{money:-1,energy:1}},
-        {tone:'neg',text:'單位沒辦法調整工時，你只好用休假一點一點湊出時間。',fx:{energy:-2}});}},
+        {big:true,tone:'neg',text:'單位沒辦法調整工時，你只好用休假一點一點湊出時間。',fx:{energy:-2}});}},
     {label:'換到離家近的工作',sub:'要重新應徵，不一定錄取',act:function(g){return {followup:jobDecision(g,'any','換到離家近的工作：你想投哪裡？')};}},
     {label:'和家人協調分工，並請長照或社福資源協助',sub:'要花時間溝通與申請',act:function(g){
       gamble(g,.7,{tone:'pos',text:'幾次很長的討論之後，家人們各自認領了一些事，你不用一個人扛。',fx:{support:1}},
-        {tone:'neg',text:'分工談了好幾輪，最後大部分還是落在你身上。',fx:{energy:-2,support:-1}});}},
+        {big:true,tone:'neg',text:'分工談了好幾輪，最後大部分還是落在你身上。',fx:{energy:-2,support:-1}});}},
     {label:'暫停手上的進修或計畫',sub:'先顧好眼前',act:function(g){g.s.pending.push({tone:'flat',text:'你把進修與計畫往後延，把週末留給家裡。',fx:{meaning:-1,energy:1}});}}
   ]};
 }
@@ -740,8 +967,8 @@ function decisionCareer(g){
   if(s.licensed&&s.yearsLic>=2&&!selfRun){
     opts.push({label:'開業或接案',sub:'收入與客源都要自己負責，不一定穩定',act:function(g){
       gamble(g,.55,{tone:'flat',text:'你開始了自己的工作室。第一年的來談量時多時少。',fx:{meaning:1,money:-1}},
-        {tone:'neg',text:'接案量一直不穩，你算了算收支，決定先回到原本的場域。',fx:{money:-1,meaning:-1}},
-        function(g){g.s.job={setting:'clinic',contract:'自行接案',years:0,temp:false,assist:false};},null);}});
+        {big:true,tone:'neg',text:'接案量一直不穩，你算了算收支，決定先回到原本的場域。',fx:{money:-1,meaning:-1}},
+        function(g){g.s.job={setting:'clinic',contract:'自行接案',years:0,temp:false,assist:false};g.s.supv=null;},null);}});
   }
   if(s.job&&(SETTINGS[s.job.setting].help||s.job.setting==='ngo')){
     opts.push({label:'離開助人工作，轉向其他領域',sub:'下一步會再選要去哪個領域',act:function(g){return {followup:jobDecision(g,'pivot','轉向其他領域：你想先試試哪裡？')};}});
@@ -751,6 +978,49 @@ function decisionCareer(g){
   }
   return {id:'career',title:'職涯的路口：接下來幾年，你想怎麼走？',options:opts};
 }
+
+
+/* ---------- 職業包・路口：耗竭之後、要不要開始帶人 ---------- */
+function decisionBurnout(g){
+  return {id:'burnout',title:'耗竭之後：接下來，你想怎麼回到工作？',options:[
+    {label:'回原單位，但把個案量減下來',sub:'要跟單位談，不一定談得成',act:function(g){var s=g.s;s.burn=Math.max(0,s.burn-35);s.lightUntil=s.age+2;
+      gamble(g,inOrg(s)?.65:.9,{tone:'flat',text:'接下來兩年，你少接了一些個案。你重新排了行事曆，留下寫紀錄和喘口氣的空檔。',fx:{energy:1}},
+        {tone:'neg',text:'單位說人力吃緊，減量只撐了幾個月。你回到原本的量，只是更常看時鐘。',fx:{meaning:-1}},null,function(g){g.s.lightUntil=g.s.age;});}},
+    {label:'停下來休息一陣子',sub:'收入會少一截，休多久要自己決定',act:function(g){var s=g.s;s.burn=Math.max(0,s.burn-60);s.pending.push({tone:'flat',text:'你停了幾個月，每天散步、睡覺，把一直沒看的書看完。回去上班那天，你在單位門口站了一下才走進去。',fx:{energy:3,money:-2}});}},
+    {label:'離開第一線，換一種工作',sub:'下一步會再選要去哪裡',act:function(g){g.s.burn=Math.max(0,g.s.burn-40);return {followup:jobDecision(g,'pivot','離開第一線：你想先試試哪裡？')};}}
+  ]};
+}
+function decisionSupv(g){
+  var s=g.s;s.supvAsk=(s.supvAsk||0)+1;s.supvAskAge=s.age;
+  var o=[{label:'接下臨床督導，帶實習生和新進心理師',sub:'自己的個案少一些，換成陪別人長大',act:function(g){g.s.supv='clinical';g.s.pending.push({tone:'pos',text:'你第一次坐在督導的位置上。實習生問的問題，有好幾個是你當年也問過的。',fx:{meaning:2}});}}];
+  if(inOrg(s))o.push({label:'接行政職（組長、主任或單位主管）',sub:'個案少很多，換成開會、評鑑和預算',act:function(g){g.s.supv='admin';g.s.pending.push({tone:'flat',text:'你的行事曆上，晤談少了，會議多了一整排。',fx:{money:1,meaning:-1}});}});
+  o.push({label:'留在第一線，把個案做深',sub:'不帶人、不管人，專心在會談室',act:function(g){g.s.pending.push({tone:'flat',text:'你婉拒了，把那些時間留給手上最難的幾個個案。',fx:{meaning:1}});}});
+  o.push({label:'先去上督導培訓，過幾年再說',sub:'要花時間和學費，名額不一定排得到',act:function(g){g.s.supvAskAge=g.s.age-2;
+    gamble(g,.8,{tone:'pos',text:'你報名了督導培訓，週末又開始要寫作業。',fx:{money:-1,meaning:1}},{tone:'neg',text:'督導培訓的名額額滿，你只好排到明年。',fx:{meaning:-1}});}});
+  return {id:'supv',title:'執業第 '+Math.max(1,s.yearsLic)+' 年，單位問你要不要開始帶人：你的決定是？',options:o};
+}
+/* ---------- 職業包・兩難：只有這一行才有、而且要你選的事 ---------- */
+var DIL={
+  report:{ok:function(s){return fullHelper(s)&&['school','univ','community','mobile','clinic','hospital'].indexOf(s.job.setting)>=0;},
+    build:function(g){return {id:'dil:report',title:'兩難｜一位個案說了家裡的事，要你答應不告訴任何人。聽完你知道，依法這需要通報。你怎麼做？',options:[
+      {label:'先跟他說明為什麼要通報，再通報',sub:'他知道接下來會發生什麼，但關係可能受傷',act:function(g){gamble(g,.6,{tone:'pos',text:'他哭了很久，最後問：「那你會陪我嗎？」之後的每一次晤談，他都準時出現。',fx:{meaning:2,support:1}},{tone:'neg',text:'說明完，他站起來就走了，之後沒有再出現。你照流程通報，卻一直不知道他現在怎麼樣。',fx:{meaning:-2,energy:-1}});}},
+      {label:'先通報，下次晤談再跟他說',sub:'流程最快，他可能覺得被背叛',act:function(g){gamble(g,.45,{tone:'flat',text:'社工家訪之後，他下次來時很生氣。你們花了好幾次晤談，才把這件事談開。',fx:{energy:-1}},{tone:'neg',text:'他從別人那裡知道你通報了，傳來一句「我以為你不一樣」，之後就不再來了。',fx:{meaning:-2,support:-1}});}},
+      {label:'先找督導討論，在時限內決定',sub:'比較安心，但督導不一定聯絡得上',act:function(g){gamble(g,g.s.flags.goodSup?.85:.6,{tone:'pos',text:'督導陪你把「先說明、再通報、之後誰陪他」的順序想清楚。那次通報，他沒有離開。',fx:{support:1,meaning:1}},{tone:'neg',text:'督導那天聯絡不上。你在時限前一個人做了決定，整晚睡不著。',fx:{energy:-2}});}}
+    ]};}},
+  info:{ok:function(s){return fullHelper(s)&&['school','univ','eap'].indexOf(s.job.setting)>=0;},
+    build:function(g){var who={school:'導師和家長',univ:'系上老師',eap:'個案的主管'}[g.s.job.setting];
+      return {id:'dil:info',title:'兩難｜'+who+'要你說說個案在晤談裡談了什麼，說是「為了幫他」。你怎麼做？',options:[
+      {label:'先問過個案，只說他同意、對方需要知道的部分',sub:'比較慢，對方可能覺得你不配合',act:function(g){gamble(g,.65,{tone:'pos',text:'個案同意你轉達一部分。對方聽完說：「原來是這樣，我知道怎麼配合了。」',fx:{support:1,meaning:1}},{tone:'flat',text:'你說要先問過個案，對方的臉沉了下來：「你們做輔導的就是這樣。」',fx:{support:-1}});}},
+      {label:'以保密為由，全部不說',sub:'守住個案，但合作會變難',act:function(g){g.s.pending.push({tone:'flat',text:'你守住了晤談內容。之後幾次會議，對方都不太找你討論。',fx:{support:-1,meaning:1}});}},
+      {label:'說一部分，讓合作順一點',sub:'眼前比較順，個案不一定知道',act:function(g){gamble(g,.5,{tone:'flat',text:'合作順利了一些，你心裡卻一直記著這件事。',fx:{meaning:-1}},{tone:'neg',text:'個案後來從別人那裡聽到自己的事。他在會談室裡看著你，很久沒有說話。',fx:{meaning:-2,energy:-1}});}}
+    ]};}},
+  load:{ok:function(s){return fullHelper(s)&&inOrg(s)&&s.supv!=='admin';},
+    build:function(g){return {id:'dil:load',title:'兩難｜等候名單排到一個多月後，主管問你能不能每週再多接幾位個案。你怎麼做？',options:[
+      {label:'接下來',sub:'等的人少一點；接下來兩年，你每週多好幾位',act:function(g){var s=g.s;s.extraCases=6;s.extraCasesUntil=s.age+2;s.pending.push({tone:'flat',text:'你把午休和下班前的時段都排滿了。等候名單短了一些。',fx:{meaning:1,energy:-1}});}},
+      {label:'說明現在的量已經到極限，請單位轉介',sub:'守住品質，主管不一定接受',act:function(g){gamble(g,.6,{tone:'pos',text:'主管聽完，去找了外部的轉介資源。你鬆了一口氣。',fx:{support:1}},{tone:'neg',text:'主管說「大家都很辛苦」。之後的考核，你覺得自己被看得不太一樣了。',fx:{support:-2}});}},
+      {label:'縮短每次晤談，多排幾位',sub:'量看起來撐住了，每一次都談不深',act:function(g){var s=g.s;s.extraCases=4;s.extraCasesUntil=s.age+2;s.pending.push({tone:'neg',text:'每次晤談少了二十分鐘，你常在個案剛要說到重點時看時鐘。',fx:{meaning:-2}});}}
+    ]};}}
+};
 
 /* ---------- 反思題（只問、不評論、不打分、不鼓勵也不批評；題目依這一局的狀態挑） ---------- */
 function firstChoice(s){var c=s.choices[0];return c?c.label:null;}
@@ -764,7 +1034,7 @@ var REFLECT={
     var c=firstChoice(s);
     return [c?'22 歲那年你選了「'+c+'」。現在回頭看，那時候的你最在意的是什麼？':'回頭看 22 歲的自己，那時候你最在意的是什麼？','到目前為止，哪一個決定你到現在還會想起來？'];}},
   4:{label:'35 歲左右',qs:function(s){return ['現在的你，和誰在一起的時候最像自己？','你現在做的事裡，有什麼是 22 歲的你想不到的？'];}},
-  5:{label:'40 歲',qs:function(s){return ['回頭看這 18 年，哪一個選擇你會再做一次？','如果要留一句話給 22 歲的自己，會是什麼？'];}}
+  5:{label:'40 歲',qs:function(s){return ['回頭看，哪一次大事，你最希望當時有人在旁邊？','如果要留一句話給 22 歲、剛要畢業的自己，會是什麼？'];}}
 };
 function dueReflections(g,final){
   var s=g.s,out=[];
@@ -796,11 +1066,20 @@ function pickDecision(g){
     return null;
   }
   if(s.phase==='work'){
+    /* 排進來的路口，到這一年還成立才出現：已經在考或念過研究所，就不再問要不要回去念 */
+    if(s.needDecision==='lategrad'&&(s.hasMaster||s.pendingGrad))s.needDecision=null;
     if(s.pendingGrad)return null;
     if(s.needExamDecision){s.needExamDecision=false;return decisionExamFail(g);}
     if(!s.job||s.job.temp)return jobDecision(g,s.licensed?'any':'unlic');
     if(s.needDecision==='care'){s.needDecision=null;return decisionCare(g);}
     if(s.needDecision==='lategrad'){s.needDecision=null;return decisionLateGrad(g);}
+    /* 排進來的路口，跳出來那一刻再檢查一次條件 */
+    while(s.dq.length){
+      var k=s.dq.shift();
+      if(k==='burnout'&&fullHelper(s))return decisionBurnout(g);
+      if(DIL[k]&&!s.dilDone[k]&&DIL[k].ok(s)){s.dilDone[k]=true;return DIL[k].build(g);}
+    }
+    if(fullHelper(s)&&s.yearsLic>=5&&!s.supv&&(s.supvAsk||0)<2&&s.age-(s.supvAskAge||0)>=4)return decisionSupv(g);
     if((s.age===29||s.age===33||s.age===37)&&s.workYears>=2)return decisionCareer(g);
   }
   return null;
@@ -819,10 +1098,11 @@ function nextTurn(g){
   if(s.pendingGrad){resolveGrad(g,M);s.justEntered=false;} /* 放榜這一年就算碩一 */
   else if(s.phase==='grad')gradTick(g,M);
   else if(s.phase==='work')workTick(g,M);
+  s.cases=casesFor(s,rng);
   while(M.length>3){s.pending.unshift(M.pop());}
   var n=rng.weighted([1,2,3],function(x){return {1:.35,2:.45,3:.2}[x];});
   n=Math.min(3,Math.max(n,M.length));
-  var evs=M.map(function(e){return {id:e.id||'sys',tone:e.tone,text:e.text,fx:e.fx,set:e.set};});
+  var evs=M.map(function(e){return {id:e.id||'sys',tone:e.tone,text:e.text,fx:e.fx,set:e.set,big:!!e.big};});
   var guard=0;
   while(evs.length<n&&guard++<20){
     var e=pickEvent(g,evs);
@@ -838,19 +1118,51 @@ function nextTurn(g){
     if(e.tone==='neg')negThis++;
   });
   s.lastNeg=negThis;
+  burnTick(g,evs);
+  if(!helping(s))s.cases=0; /* 這一年中途離開助人現場：儀表只顯示現在的狀態 */
   workYearEnd(s);
+  /* 這一行的兩難：執業滿一年後，偶爾排進一個 */
+  if(fullHelper(s)&&s.yearsLic>=1&&rng.chance(.35)){
+    var dks=Object.keys(DIL).filter(function(k){return !s.dilDone[k]&&s.dq.indexOf(k)<0&&DIL[k].ok(s);});
+    if(dks.length)s.dq.push(rng.pick(dks));
+  }
+  /* 離中間越遠，越容易往回落：高峰和谷底都留得住一陣子，但不會一直卡著 */
   STAT_KEYS.forEach(function(k){
-    if(rng.chance(.55)){var v=s.stats[k];if(v>5)s.stats[k]=v-1;else if(v<5)s.stats[k]=v+1;}
+    var v=s.stats[k];
+    if(rng.chance(BAL.regress+.08*Math.abs(v-5))){if(v>5)s.stats[k]=v-1;else if(v<5)s.stats[k]=v+1;}
   });
   var final=s.age>=40;
   var reflections=dueReflections(g,final);
   var decision=pickDecision(g);
-  var turn={age:s.age,status:statusText(s),events:evs,reflections:reflections,decision:decision,last:final,words:statWords(s)};
-  s.log.push({age:s.age,status:turn.status,events:evs.map(function(e){return {tone:e.tone,text:e.text};})});
+  var rd=radar(s),rdPrev=s.radarPrev;s.radarPrev=rd;
+  /* 大難關＝真正卡住人生的那一年；跳的時候一定停 */
+  var hard=evs.some(function(e){return e.big&&e.tone==='neg';});
+  var good=!hard&&evs.some(function(e){return e.tone==='pos'&&(e.big||GOOD_IDS.indexOf(e.id)>=0);});
+  var bigList=evs.filter(function(e){return e.big;}).map(function(e){return e.text;});
+  if(hard){var dk=Math.floor(s.age/10);s.decBig[dk]=(s.decBig[dk]||0)+1;s.lastHardAge=s.age;}
+  /* 十年回顧：跨進 30、40 歲時，先看一眼走過的十年 */
+  var recap=null;
+  if(s.age%10===0&&s.age>22){
+    var from=s.age-10,ys=s.log.filter(function(y){return y.age>=from&&y.age<s.age;});
+    var pv=s.log.filter(function(y){return y.age===from-1;})[0];
+    if(ys.length){
+      recap={label:ys[0].age+' 到 '+(s.age-1)+' 歲',
+        radarFrom:pv?pv.radar:s.radar0,radarTo:ys[ys.length-1].radar,
+        statusFrom:pv?pv.status:'大四',statusTo:ys[ys.length-1].status,
+        burnFrom:pv?pv.burn:0,burnTo:ys[ys.length-1].burn,burnPeak:Math.max.apply(null,ys.map(function(y){return y.burn;})),
+        casesTo:ys[ys.length-1].cases,
+        hardN:ys.filter(function(y){return y.hard;}).length,
+        items:ys.reduce(function(a,y){(y.bigList||[]).forEach(function(t){a.push({age:y.age,text:t});});return a;},[])};
+    }
+  }
+  var turn={age:s.age,status:statusText(s),events:evs,reflections:reflections,decision:decision,last:final,words:statWords(s),
+    radar:rd,radarPrev:rdPrev,hard:hard,good:good,recap:recap,meter:meterOf(s)};
+  s.log.push({age:s.age,status:turn.status,hard:hard,bigList:bigList,radar:rd,cases:s.cases,burn:s.burn,events:evs.map(function(e){return {tone:e.tone,text:e.text};})});
   g.turn=turn;
   if(final)g.done=true;
   return turn;
 }
+function meterOf(s){return {cases:s.cases,burn:s.burn,word:burnWord(s.burn),help:s.cases>0};}
 function recordReflection(g,r,text){
   g.s.reflections.push({node:r.node,age:g.s.age,label:r.label,q:r.q,a:(text||'').trim()});
 }
@@ -879,14 +1191,24 @@ function choose(g,idx){
     if(e.tone==='neg')s.lastNeg++;
     if(log)log.events.push({tone:e.tone,text:e.text});
   });
+  /* 選擇帶出來的大事（落榜、實習沒上、工作沒錄取…）也算進這一年 */
+  var T=g.turn;
+  T.chosen=(T.chosen||[]).concat([{label:o.label,results:res.map(function(e){return {tone:e.tone,text:e.text};})}]);
+  res.forEach(function(e){if(e.big&&log)log.bigList.push(e.text);});
+  if(!T.hard&&res.some(function(e){return e.big&&e.tone==='neg';})){
+    T.hard=true;T.good=false;if(log)log.hard=true;
+    var dk=Math.floor(s.age/10);s.decBig[dk]=(s.decBig[dk]||0)+1;s.lastHardAge=s.age;
+  }else if(!T.hard&&res.some(function(e){return e.big&&e.tone==='pos';}))T.good=true;
   var st=statusText(s);
-  if(log)log.status=st;
-  g.turn.status=st;g.turn.words=statWords(s);
-  return {results:res.map(function(e){return {tone:e.tone,text:e.text};}),status:st,words:g.turn.words,choice:o.label};
+  if(log){log.status=st;log.radar=radar(s);log.burn=s.burn;}
+  T.meter=meterOf(s);
+  T.status=st;T.words=statWords(s);T.radar=radar(s);s.radarPrev=T.radar;
+  return {results:res.map(function(e){return {tone:e.tone,text:e.text};}),status:st,words:T.words,radar:T.radar,hard:T.hard,meter:T.meter,choice:o.label};
 }
 function summary(g){
   var s=g.s;
-  return {status:statusText(s),counts:{pos:s.pos,flat:s.flat,neg:s.neg},licensed:s.licensed,licType:s.licType,hasMaster:s.hasMaster,track:s.track,setting:s.job?s.job.setting:null,words:statWords(s)};
+  return {status:statusText(s),counts:{pos:s.pos,flat:s.flat,neg:s.neg},hardN:s.log.filter(function(y){return y.hard;}).length,
+    licensed:s.licensed,licType:s.licType,hasMaster:s.hasMaster,track:s.track,setting:s.job?s.job.setting:null,words:statWords(s),radar0:s.radar0,radar:radar(s),maxBurn:s.maxBurn,maxCases:s.maxCases,supv:s.supv};
 }
 
 /* ---------- 資料來源：數字只放在這裡，遊戲事件不再引用 ---------- */
@@ -906,7 +1228,10 @@ var NOTES=[
   '起點背景是隨機抽的情境，不代表任何人的真實處境。',
   '遊戲裡的機率（錄取、續約、何時遇到挫折）都是為了模擬而設計的權重，不是統計。下面列的數字是背景資料，供延伸討論用，遊戲裡不直接引用。',
   '查不到公開資料的部分（各場域薪資、各場域錄取率、實際執業人數）一律不放數字；部分數字出自媒體引述，未能查到原始表。法規與制度可能已修正，請以最新公告為準。',
-  '內容包含落榜、疲憊、壓力等情境，不描寫自傷細節。任何時候覺得不舒服，都可以停下來。',
+  '這一版刻意放大起伏：每件事對精力、經濟、支持、意義感的影響放大，每個十年至少會碰到兩個「大難關」；工作卡住的年份，生活裡的難關也比較容易一起來。這是為了讓你感受這一行可能遇到的困境，不是真實的機率。',
+  '每週個案量、耗竭的門檻（每週 14 位）和累積速度都是遊戲設定，用來呈現不同場域的負荷差異，不是調查數字。',
+  '只模擬「工作者」這一個角色：結婚、收入刻意不放進遊戲，留給延伸討論。少數幾件生活意外（長輩過世、車禍、家人需要照顧）會撞進來，因為工作之外的事，常常就是讓工作撐不住的那一件。',
+  '內容包含落榜、疲憊、個案危機、被申訴等情境，不描寫自傷細節。任何時候覺得不舒服，都可以停下來；如果現實裡正被壓力壓著，安心專線 1925（24 小時）可以找人說說。',
   '選了之後，結果會在之後的日子裡慢慢出現，不一定如你所願。',
   '投履歷時寫的「收入」是本遊戲的設定，描述薪資怎麼給（固定月薪、拆帳、按場次），不是薪資調查。',
   '事件只是示意，不涵蓋所有人的處境，也沒有把所有路線都寫進去。',
@@ -916,7 +1241,8 @@ var NOTES=[
 return {
   makeRng:makeRng,makeBackground:makeBackground,startGame:startGame,reroll:reroll,nextTurn:nextTurn,
   choose:choose,recordReflection:recordReflection,summary:summary,statusText:statusText,statWords:statWords,
-  SOURCES:SOURCES,NOTES:NOTES,SETTINGS:SETTINGS,EVENTS:EVENTS,TRACK_NAME:TRACK_NAME,REFLECT:REFLECT,BAL:BAL
+  SOURCES:SOURCES,NOTES:NOTES,SETTINGS:SETTINGS,EVENTS:EVENTS,TRACK_NAME:TRACK_NAME,REFLECT:REFLECT,BAL:BAL,
+  RADAR_LABELS:RADAR_LABELS,radar:radar,burnWord:burnWord,DIL:DIL
 };
 })();
 </script>
@@ -973,7 +1299,7 @@ function el(tag,attrs,kids){
   (kids||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c);});
   return e;
 }
-function clear(){while(app.firstChild)app.removeChild(app.firstChild);}
+function clear(){app.classList.remove('game');while(app.firstChild)app.removeChild(app.firstChild);}
 function newSeed(){
   var m=/[?&]seed=(\d+)/.exec(location.search);
   if(m)return parseInt(m[1],10)>>>0;
@@ -989,6 +1315,7 @@ function fallbackCopy(t,host){
   var ta=el('textarea',{'aria-label':'請自行全選複製'});
   ta.value=t;host.appendChild(ta);ta.focus();ta.select();
 }
+function reduceMotion(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
 
 /* ---------- 參考資料：同一家族的人生模擬 ---------- */
 var FAMILY_GAMES=[
@@ -1005,13 +1332,13 @@ var TAKEAWAY=[
   '這 18 年裡，有沒有哪個時候你想換跑道？那時候是什麼讓你留下，或讓你離開？',
   '這一局只模擬了「工作者」這一個角色：伴侶、家人、收入、健康幾乎都沒有出現。如果是你自己的版本，還少了哪些角色？哪一個對你最重要？'
 ];
+/* 中途記下感受：寫進這一局的紀錄 */
 var ICE_MID=[
-  '跟旁邊的人說一句：你現在幾歲、在做什麼？',
-  '問問旁邊的人：你們同一年在做的事一樣嗎？',
-  '剛剛那個選擇，旁邊的人選了什麼？',
-  '這一年最有感的一件事，跟旁邊的人說一句。',
-  '你現在的精力和經濟，跟旁邊的人比比看。',
-  '如果現在可以重來一年，你會改哪一步？跟旁邊的人說說。'
+  '玩到這裡，你現在的感覺是什麼？',
+  '到目前為止，哪一年最讓你有感覺？那時候你在想什麼？',
+  '玩到這裡，你最想重來的是哪一步？',
+  '現在的你，比較在意一個穩定的位置，還是手上的事有沒有意義？',
+  '剛剛那幾年，有沒有哪一刻讓你想起現實裡的自己？'
 ];
 var ICE_END=[
   '用一句話，跟旁邊的人介紹「這一局 40 歲的你」。',
@@ -1036,6 +1363,7 @@ function topbar(){
     if(menuEl){closeMenu();return;}
     menuEl=el('div',{class:'menu',role:'menu'},[
       el('button',{role:'menuitem',text:'這次的紀錄（'+loadFavs().length+' 局）',onclick:function(){closeMenu();renderFavs();}}),
+      el('button',{role:'menuitem',text:'遊戲說明',onclick:function(){closeMenu();showGuide();}}),
       el('button',{role:'menuitem',text:'設定',onclick:function(){closeMenu();showSettings();}}),
       el('button',{role:'menuitem',text:'同一家族的人生模擬',onclick:function(){closeMenu();showFamily();}}),
       el('button',{role:'menuitem',text:'說明與資料來源',onclick:function(){closeMenu();showSources();}})
@@ -1090,23 +1418,54 @@ function showSettings(){
       return el('label',{class:'sw'},[el('span',{},[el('b',{text:label}),el('br'),el('span',{class:'muted small',text:sub})]),cb]);
     }
     sh.appendChild(sw('反思題可以打字','關掉的話，遊戲停下來時只顯示題目，想好了按「繼續」。','REFLECT_INPUT'));
-    sh.appendChild(sw('中途隨機破冰題','遊戲中途偶爾跳出「跟旁邊的人聊一句」。','ICEBREAK'));
+    sh.appendChild(sw('中途記下感受','遊戲中途偶爾停一下，記下玩到目前的感受（可以留白）。','ICEBREAK'));
     sh.appendChild(el('p',{class:'muted small',text:'設定只存在這台裝置。下一個畫面開始生效。'}));
   });
 }
 
-/* ---------- 封面 ---------- */
+/* ---------- 遊戲說明（完整版在選單裡，首頁只放三步驟） ---------- */
+var GUIDE=[
+  ['這個遊戲想做什麼','讓你用十分鐘左右，過一次心理與輔導相關學系畢業生從 22 到 40 歲的工作人生，感受這個領域可能遇到的困境：考不上、等不到正職、約聘到期、國考、個案和督導撐不住。它不是預測，不是測驗你適不適合這一行，也不能取代生涯諮商。'],
+  ['這一版刻意放大的事','真實的人生不會這麼密集，但遊戲有意營造起伏比較大的人生：每件事對精力、經濟、支持、意義感的影響都放大，每個十年至少會碰到兩個「大難關」；工作正卡住的年份，長輩過世、車禍這類生活的難關也比較容易一起來。好的取捨會讓雷達比較撐得住，但大難關還是會來——取捨改變的是機率和傷害的大小，不是讓它不發生。'],
+  ['怎麼玩','每一年會看到一到三件事，有時遇到要你做決定的路口（考研究所、申請實習、投哪個工作、要不要換場域）。按「下一年」一年一年走；想快一點，按「跳到下一個難關」：中間的年份會隨機幫你選、反思題留白，停在下一個大難關（偶爾停在好事），跨進 30、40 歲時也會停下來看十年回顧。每一年下方的雷達圖是精力、經濟、支持、意義感四個面向，虛線是去年的樣子。'],
+  ['這一行才有的東西','年紀右邊是這一行的儀表：在助人現場時，每週接幾位個案，和累積的耗竭（0–100）。個案量超過每週 14 位就會慢慢累積，高風險個案、支持不夠會更快，督導、休假會降下來；耗竭太高，會出現同理疲乏，甚至撐不住。執業之後還會遇到這一行才有的兩難（要不要通報、要不要說出晤談內容、要不要多接個案），執業五年左右會被問要不要開始帶人。長輩過世、家人生病這類人生大事，也會跟著你走進會談室。'],
+  ['遇到難關時，試試這樣做','先停三秒，在心裡默念一次這一年的難關，像是「研究所沒考上，家裡在等我的收入」。然後在下面選一個最接近的心情。停下來的反思題，想寫就寫幾個字，也可以留白。這些心情和字，比這一局最後走到哪裡更重要。'],
+  ['刻意調整過的地方','遊戲裡的機率（錄取、續約、什麼時候遇到難關）都是設計出來的權重，不是統計。只模擬「工作者」這一個角色：結婚、收入刻意不放進來，留給延伸討論；只放了少數幾件會撞進來的生活意外。薪資只寫怎麼給（固定月薪、拆帳、按場次），不寫數字。個案的危機只寫到「高風險」，不描寫自傷細節。'],
+  ['玩完之後','每一局都會自動記在這個分頁裡（關掉分頁就清掉，不會送到任何地方）。在結局或「這次的紀錄」裡按「複製給 AI 分析」，會把你玩過的每一局和一段寫好的指示一起打包，貼給你常用的 AI，就能請它整理你的選擇習慣、你面對難關時的反應，和你寫下的話。'],
+  ['如果覺得不舒服','任何時候都可以停下來。遊戲裡有落榜、被申訴、個案危機、家人離開這類情境。如果現實裡正被壓力壓著，安心專線 1925（24 小時）可以找人說說。']
+];
+function showGuide(){sheet('遊戲說明',function(sh){sh.appendChild(el('h2',{text:'遊戲說明'}));GUIDE.forEach(function(x){sh.appendChild(el('h3',{text:x[0]}));sh.appendChild(el('p',{text:x[1]}));});});}
+
+/* ---------- 首頁 ---------- */
+function startNew(){G=CareerSim.startGame(newSeed());G.rid='r'+Date.now().toString(36)+Math.floor(Math.random()*1e4);G.at=new Date().toISOString();SAVED_ID=null;iceCount=0;renderBg();window.scrollTo(0,0);}
 function renderIntro(){
   clear();closeMenu();
   app.appendChild(topbar());
-  var c=el('div',{class:'card'});
-  c.appendChild(el('h1',{text:'心輔系畢業之後，你的 N 種人生'}));
-  c.appendChild(el('p',{text:'你是台灣某大學心理與輔導相關學系的大四生，22 歲。接下來大約 18 年，每一年會發生一到三件事，有些事你能選，有些事不能。'}));
-  c.appendChild(el('p',{text:'會遇到好事、平常的日子，也會遇到難關。每次選擇、每個難關、每次停下來，都可以留幾個字。每一局會自動記下來（關掉分頁才清掉），多玩幾局，試試不同的路。'}));
-  app.appendChild(c);
-  app.appendChild(el('button',{class:'btn',text:'抽出我的起點',onclick:function(){G=CareerSim.startGame(newSeed());G.rid='r'+Date.now().toString(36)+Math.floor(Math.random()*1e4);G.at=new Date().toISOString();SAVED_ID=null;iceCount=0;renderBg();}}));
+  var hero=el('div',{class:'hero'});
+  hero.appendChild(el('h1',{},['心輔系畢業之後，',el('br'),'你的 N 種人生']));
+  hero.appendChild(el('p',{class:'lead',text:'用十分鐘，過一次心輔系畢業後從 22 到 40 歲的工作人生，感受這條路上可能遇到的困境。'}));
+  app.appendChild(hero);
+  var cards=[
+    ['每一年','看這一年發生的事，遇到路口就做選擇。想快一點，就跳到下一個難關。'],
+    ['遇到難關','先停三秒，在心裡默念它一次，再選一個心情。'],
+    ['玩完之後','一鍵複製所有紀錄，交給 AI 幫你分析。']
+  ];
+  var grid=el('ol',{class:'gcards'});
+  cards.forEach(function(c){grid.appendChild(el('li',{class:'gcard'},[el('div',{class:'gk',text:c[0]}),el('div',{class:'gt',text:c[1]})]));});
+  app.appendChild(grid);
+  var det=el('details',{class:'gdet'});
+  det.appendChild(el('summary',{text:'這個遊戲刻意調整過的地方'}));
+  det.appendChild(el('ul',{},[
+    '起伏刻意放大：每個十年至少會碰到兩個大難關，工作卡住時，生活的難關也比較容易一起來。',
+    '機率是設計出來的，不是統計，也不是預測或生涯測驗。',
+    '只模擬「工作者」這個角色：結婚、收入刻意不放進來。',
+    '個案的危機只寫到「高風險」，不描寫自傷細節。'
+  ].map(function(t){return el('li',{text:t});})));
+  app.appendChild(det);
+  app.appendChild(el('button',{class:'btn',text:'抽出我的起點',onclick:startNew}));
   var n=loadFavs().length;
   if(n)app.appendChild(el('button',{class:'btn alt',text:'這次的紀錄（'+n+' 局）',onclick:renderFavs}));
+  app.appendChild(el('p',{class:'muted small center',text:'覺得不舒服，隨時可以停下來。安心專線 1925（24 小時）。'}));
 }
 function renderBg(){
   clear();
@@ -1118,39 +1477,91 @@ function renderBg(){
   c.appendChild(el('p',{text:b.family.t}));
   c.appendChild(el('p',{text:b.money.t}));
   c.appendChild(el('p',{text:b.trait.t}));
+  c.appendChild(el('h3',{text:'你的起點雷達'}));
+  c.appendChild(radarSvg(G.s.radar0));
+  c.appendChild(el('p',{class:'muted small',text:'四個面向：精力、經濟、支持、意義感（0–10）。之後每一年發生的事和你的選擇會改變這張圖，這張圖也會回頭改變好事和難關出現的機會——但大難關不管雷達多好，照樣會來。'}));
   app.appendChild(c);
   app.appendChild(el('button',{class:'btn',text:'就這樣開始',onclick:function(){renderTurn(CareerSim.nextTurn(G));}}));
   app.appendChild(el('button',{class:'btn alt',text:'重新抽一次',onclick:function(){CareerSim.reroll(G);renderBg();}}));
 }
 
-/* ---------- 一年 ---------- */
+/* ---------- 一年：一局是一條往下長的大事記 ---------- */
+/* 新的一年接在最後面，過去的年份收成摘要往上捲走；畫面不再整頁重畫 */
 function evRow(e){return el('div',{class:'ev '+e.tone},[el('span',{class:'tag '+e.tone,text:TONE[e.tone]}),e.text]);}
+function isDesk(){return !!(window.matchMedia&&window.matchMedia('(min-width:900px)').matches);}
 function renderTurn(turn){
   autoSave(false);
-  clear();
-  app.appendChild(topbar());
-  var log=G.s.log[G.s.log.length-1];
-  var c=el('div',{class:'card'});
-  var statusEl=el('span',{class:'status',text:turn.status});
-  c.appendChild(el('div',{class:'agehead'},[el('span',{class:'age',text:turn.age+' 歲'}),statusEl]));
-  turn.events.forEach(function(e){c.appendChild(evRow(e));});
-  var evBox=el('div',{});c.appendChild(evBox);
-  var feelBox=el('div',{});c.appendChild(feelBox);
-  var statsBox=el('div',{});c.appendChild(statsBox);
-  function drawStats(w){
-    while(statsBox.firstChild)statsBox.removeChild(statsBox.firstChild);
-    statsBox.appendChild(el('div',{class:'stats'},[
-      el('span',{},[el('b',{text:'精力'}),w.energy]),
-      el('span',{},[el('b',{text:'經濟'}),w.money]),
-      el('span',{},[el('b',{text:'支持'}),w.support]),
-      el('span',{},[el('b',{text:'意義感'}),w.meaning])
-    ]));
+  closeMenu();
+  var feed=document.getElementById('feed');
+  if(!feed){
+    clear();
+    app.appendChild(topbar());
+    feed=el('div',{id:'feed'});app.appendChild(feed);app.classList.add('game');
+  }else{
+    var old=document.getElementById('step');if(old)old.parentNode.removeChild(old);
+    [].forEach.call(feed.querySelectorAll('.year:not(.past)'),function(x){x.className+=' past';});
   }
-  /* 有難關的年份：選填一下感覺 */
+  var first=null;
+  if(turn.recap){first=recapCard(turn.recap);feed.appendChild(first);}
+  if(G.skipped){
+    var sk=G.skipped;G.skipped=null;
+    var kc=el('div',{class:'skipnote'},[el('div',{class:'muted small',text:'跳過了 '+(sk.from===sk.to?sk.from:sk.from+'–'+sk.to)+' 歲'+(sk.items.length?'：':(sk.from===sk.to?'，這一年':'，這幾年')+'沒有特別的事。')})]);
+    sk.items.slice(0,8).forEach(function(it){kc.appendChild(el('div',{class:'rcitem small'},[el('span',{class:'rcage',text:it.age+' 歲'}),el('span',{text:it.text})]));});
+    if(sk.items.length>8)kc.appendChild(el('div',{class:'muted small',text:'……還有 '+(sk.items.length-8)+' 件'}));
+    if(first)feed.insertBefore(kc,first);else feed.appendChild(kc);
+    first=kc;
+  }
+  var log=G.s.log[G.s.log.length-1];
+  var c=el('div',{class:'year'});
+  var statusEl=el('div',{class:'ymeta',text:turn.status});
+  var tagBox=el('span',{});
+  function drawTag(){
+    while(tagBox.firstChild)tagBox.removeChild(tagBox.firstChild);
+    if(turn.hard)tagBox.appendChild(el('span',{class:'bigtag',text:'大難關'}));
+  }
+  drawTag();
+  var meterBox=el('div',{class:'meter'});
+  function drawMeter(m){
+    while(meterBox.firstChild)meterBox.removeChild(meterBox.firstChild);
+    if(!m||(!m.help&&m.burn<=0))return;
+    var lv=m.burn<30?1:m.burn<55?2:m.burn<80?3:4;
+    if(m.help){
+      meterBox.appendChild(el('div',{class:'mlab',text:'每週個案'}));
+      meterBox.appendChild(el('div',{class:'mnum'},[String(m.cases),el('small',{text:' 位'})]));
+    }else{
+      meterBox.appendChild(el('div',{class:'mlab',text:'離開第一線'}));
+    }
+    meterBox.appendChild(el('div',{class:'mbar',role:'img','aria-label':'耗竭 '+m.burn+'（'+m.word+'）'},[el('i',{class:'b'+lv,style:'width:'+Math.max(2,m.burn)+'%'})]));
+    meterBox.appendChild(el('div',{class:'msub',text:'耗竭 '+m.burn+'｜'+m.word}));
+  }
+  drawMeter(turn.meter);
+  c.appendChild(el('div',{class:'yhead'},[
+    el('div',{},[el('div',{class:'agehead'},[el('span',{class:'age'},[el('span',{class:'agen',text:String(turn.age)}),el('span',{class:'ageu',text:'歲'})]),tagBox]),
+    statusEl]),meterBox
+  ]));
+  var main=el('div',{class:'ymain'}),side=el('div',{class:'yside'});
+  c.appendChild(main);c.appendChild(side);
+  var evList=el('div',{class:'evlist'});main.appendChild(evList);
+  turn.events.forEach(function(e){evList.appendChild(evRow(e));});
+  var evBox=el('div',{});main.appendChild(evBox);
+  /* 「跳」停在這一年時，這一年的路口已經隨機選好了 */
+  (turn.chosen||[]).forEach(function(ch){
+    evBox.appendChild(el('div',{class:'muted small picked',text:'跳的時候隨機選了｜'+ch.label}));
+    ch.results.forEach(function(e){evBox.appendChild(evRow(e));});
+  });
+  var feelBox=el('div',{});main.appendChild(feelBox);
+  /* 手機：反思題和路口放在這一年裡、雷達圖前面；桌機：放右欄，左邊只看內容 */
+  var desk=isDesk();
+  var slot=el('div',{class:'slot'});if(!desk)main.appendChild(slot);
+  function drawStats(rd){
+    while(side.firstChild)side.removeChild(side.firstChild);
+    side.appendChild(radarSvg(rd,turn.radarPrev));
+    side.appendChild(radarDelta(rd,turn.radarPrev));
+  }
   function drawFeel(){
     if(feelBox.firstChild)return;
     if(!log.events.some(function(e){return e.tone==='neg';}))return;
-    var box=el('div',{class:'feel'},[el('div',{class:'muted small',text:'這一年的難關，你的感覺是？（選填）'})]);
+    var box=el('div',{class:'feel'},[el('div',{class:'muted small',text:'先停三秒，在心裡默念一次這一年的難關。然後選一個最接近的心情（選填）：'})]);
     var btns=FEELS.map(function(f){
       var b=el('button',{class:'chipbtn'+(log.feel===f?' on':''),text:f,'aria-pressed':log.feel===f?'true':'false'});
       b.addEventListener('click',function(){
@@ -1162,14 +1573,16 @@ function renderTurn(turn){
     btns.forEach(function(b){box.appendChild(b);});
     feelBox.appendChild(box);
   }
-  drawStats(turn.words);drawFeel();
-  app.appendChild(c);
-  /* 選擇的結果當年揭曉，接在同一張卡上；下面可以留一句為什麼 */
+  drawStats(turn.radar);drawFeel();
+  feed.appendChild(c);if(!first)first=c;
+  /* 新的一年捲到畫面最上面；後面內容不夠長時，自然停在最底（像聊天紀錄往上推） */
+  setTimeout(function(){try{first.scrollIntoView({block:'start',behavior:reduceMotion()?'auto':'smooth'});}catch(e){first.scrollIntoView(true);}},30);
+  /* 選擇的結果當年揭曉，接在同一年裡；下面可以留一句為什麼 */
   function showResult(r){
-    evBox.appendChild(el('div',{class:'muted small',style:'margin-top:14px',text:'你的選擇｜'+r.choice}));
+    evBox.appendChild(el('div',{class:'muted small picked',text:'你的選擇｜'+r.choice}));
     r.results.forEach(function(e){evBox.appendChild(evRow(e));});
     statusEl.textContent=r.status;
-    drawStats(r.words);drawFeel();
+    drawTag();drawStats(r.radar);drawFeel();drawMeter(r.meter);
   }
   function askWhy(){
     var ch=G.s.choices[G.s.choices.length-1];
@@ -1178,34 +1591,83 @@ function renderTurn(turn){
     inp.addEventListener('input',function(){ch.why=inp.value.trim();});
     evBox.appendChild(inp);
   }
-  var area=el('div',{id:'step'});
-  app.appendChild(area);
-  /* 中途隨機破冰：每局最多兩次，不跟反思題同一年 */
-  if(CONFIG.ICEBREAK&&!turn.reflections.length&&!turn.last&&turn.age>=24&&iceCount<2&&Math.random()<.18){
-    iceCount++;
-    app.insertBefore(el('div',{class:'ice'},[el('b',{text:'聊一句　'}),pick(ICE_MID)]),area);
-  }
   var queue=turn.reflections.slice();
+  /* 跳到下一個難關：中間年份的路口隨機選、反思題留白；大難關一定停，好事偶爾停，十年回顧和最後一年一定停 */
+  function jump(){
+    if(G.turn.decision||queue.length||turn.last)return;
+    var t,guard=0,from=G.s.age+1,skipped=[];
+    while(guard++<30){
+      t=CareerSim.nextTurn(G);
+      if(t.last||t.hard||t.recap||(t.good&&Math.random()<.3))break;
+      t.reflections.forEach(function(r){CareerSim.recordReflection(G,r,'');});
+      t.reflections=[];
+      var k=0,ch=[];
+      while(G.turn.decision&&k++<4){
+        var d=G.turn.decision,oi=Math.floor(Math.random()*d.options.length);
+        ch.push({title:d.title,label:d.options[oi].label});
+        var r=CareerSim.choose(G,oi);
+        if(!(r&&r.followup))break;
+      }
+      if(t.hard)break; /* 隨機選的路口帶出了大難關（落榜、沒錄取…）：就停在這一年 */
+      ch.forEach(function(x){skipped.push({age:t.age,text:x.title.replace(/[？?].*$/,'')+'——隨機選了「'+x.label+'」'});});
+      var lg=G.s.log[G.s.log.length-1];
+      (lg.bigList||[]).forEach(function(x){skipped.push({age:t.age,text:String(x).split('。')[0]+'。'});});
+    }
+    G.skipped=t.age>from?{from:from,to:t.age-1,items:skipped}:null;
+    renderTurn(t);
+  }
+  var area=el('div',{id:'step'}),dockBox=el('div',{});
+  if(desk)area.appendChild(slot);
+  area.appendChild(dockBox);
+  app.appendChild(area);
+  if(CONFIG.ICEBREAK&&!turn.reflections.length&&!turn.last&&!turn.recap&&turn.age>=24&&iceCount<2&&Math.random()<.25){
+    iceCount++;
+    iceDialog(pick(ICE_MID));
+  }
   function step(){
-    while(area.firstChild)area.removeChild(area.firstChild);
-    if(queue.length){renderReflection(area,queue.shift(),step);return;}
-    if(G.turn.decision){renderDecision(area,step,showResult,askWhy);return;}
-    if(turn.last){area.appendChild(el('button',{class:'btn',text:'看我的生涯紀錄卡',onclick:renderEnd}));return;}
-    area.appendChild(el('button',{class:'btn',text:'下一年',onclick:function(){renderTurn(CareerSim.nextTurn(G));window.scrollTo(0,0);}}));
+    while(dockBox.firstChild)dockBox.removeChild(dockBox.firstChild);
+    while(slot.firstChild)slot.removeChild(slot.firstChild);
+    if(queue.length){renderReflection(slot,queue.shift(),step);return;}
+    if(G.turn.decision){renderDecision(slot,step,showResult,askWhy);return;}
+    var dock=el('div',{class:'dock noprint'});
+    if(turn.last){
+      dock.appendChild(el('div',{class:'acts'},[el('button',{class:'btn',text:'看我的生涯紀錄卡',onclick:renderEnd})]));
+    }else{
+      if(desk)dock.appendChild(el('div',{class:'dnote',text:'這一年的事都做完了。'}));
+      dock.appendChild(el('div',{class:'acts'},[
+        el('button',{class:'btn',text:'下一年',onclick:function(){renderTurn(CareerSim.nextTurn(G));}}),
+        el('button',{class:'btn alt jump',text:'跳到下一個難關',onclick:jump})
+      ]));
+    }
+    dockBox.appendChild(dock);
   }
   step();
+}
+/* 中途記下感受：跳出對話框，寫進這一局的紀錄（會出現在紀錄卡和複製給 AI 的內容裡） */
+function iceDialog(q){
+  var ov=el('div',{class:'overlay',role:'dialog','aria-modal':'true','aria-label':'記下玩到目前的感受'});
+  var sh=el('div',{class:'sheet icesheet'});
+  sh.appendChild(el('div',{class:'muted small',text:'暫停一下｜'+G.s.age+' 歲'}));
+  sh.appendChild(el('h2',{text:'記下玩到目前的感受'}));
+  sh.appendChild(el('p',{class:'iceq',text:q}));
+  var ta=el('textarea',{'aria-label':'留下自己的想法（可留白）',placeholder:'留下自己的想法（可留白）'});
+  sh.appendChild(ta);
+  sh.appendChild(el('button',{class:'btn',text:'記下了，繼續',onclick:function(){
+    CareerSim.recordReflection(G,{node:'feel',label:'玩到目前的感受',q:q},ta.value);
+    if(ov.parentNode)document.body.removeChild(ov);
+  }}));
+  ov.appendChild(sh);
+  document.body.appendChild(ov);
+  setTimeout(function(){try{ta.focus();}catch(e){}},50);
 }
 function renderReflection(area,r,done){
   var c=el('div',{class:'card'});
   c.appendChild(el('div',{class:'muted small',text:'停一下｜'+r.label}));
   c.appendChild(el('div',{class:'q',text:r.q}));
   if(CONFIG.REFLECT_INPUT){
-    var ta=el('textarea',{'aria-label':'你的想法（可以留白）',placeholder:'想寫幾個字都可以，也可以不寫。'});
+    var ta=el('textarea',{'aria-label':'留下自己的想法（可留白）',placeholder:'留下自己的想法（可留白）'});
     c.appendChild(ta);
-    c.appendChild(el('div',{class:'row'},[
-      el('button',{class:'btn',text:'留在紀錄卡上',onclick:function(){CareerSim.recordReflection(G,r,ta.value);done();}}),
-      el('button',{class:'btn ghost',text:'跳過',onclick:function(){CareerSim.recordReflection(G,r,'');done();}})
-    ]));
+    c.appendChild(el('button',{class:'btn',text:'繼續',onclick:function(){CareerSim.recordReflection(G,r,ta.value);done();}}));
   }else{
     c.appendChild(el('button',{class:'btn',text:'想好了，繼續',onclick:function(){CareerSim.recordReflection(G,r,'');done();}}));
   }
@@ -1226,6 +1688,54 @@ function renderDecision(area,done,showResult,askWhy){
   area.appendChild(c);
 }
 
+/* ---------- 十年回顧卡：跨進 30、40 歲時先看一眼走過的十年 ---------- */
+function recapCard(r){
+  var c=el('div',{class:'card recap'});
+  c.appendChild(el('div',{class:'agehead'},[el('span',{class:'rtitle',text:r.label+'回顧'}),el('span',{class:'bigtag',text:'十年'})]));
+  var seen={},items=[];
+  r.items.forEach(function(it){var t=String(it.text).split('。')[0]+'。';if(seen[t])return;seen[t]=1;items.push({age:it.age,text:t});});
+  if(items.length){
+    var ul=el('div',{class:'rclist'});
+    items.slice(0,8).forEach(function(it){ul.appendChild(el('div',{class:'rcitem'},[el('span',{class:'rcage',text:it.age+' 歲'}),el('span',{text:it.text})]));});
+    if(items.length>8)ul.appendChild(el('div',{class:'muted small',text:'……還有 '+(items.length-8)+' 件'}));
+    c.appendChild(ul);
+  }else c.appendChild(el('p',{class:'muted',text:'這十年沒有特別大的事。平淡，也是一種運氣。'}));
+  c.appendChild(el('div',{class:'rcline'},[el('b',{text:'身分　'}),r.statusFrom+' → '+r.statusTo]));
+  c.appendChild(el('div',{class:'rcline'},[el('b',{text:'大難關　'}),r.hardN+' 年']));
+  if(r.burnPeak>0||r.casesTo>0)c.appendChild(el('div',{class:'rcline'},[el('b',{text:'耗竭　'}),r.burnFrom+' → '+r.burnTo+(r.burnPeak>Math.max(r.burnFrom,r.burnTo)?'（最高到過 '+r.burnPeak+'）':'')+(r.casesTo>0?'｜現在每週 '+r.casesTo+' 位個案':'')]));
+  var ghostName=r.label.indexOf('22')===0?'起點':'十年前';
+  c.appendChild(radarSvg(r.radarTo,r.radarFrom,{ghostName:ghostName}));
+  c.appendChild(radarDelta(r.radarTo,r.radarFrom,ghostName));
+  c.appendChild(el('p',{class:'muted small',text:'想一想：這十年裡，哪一件事改變你最多？'}));
+  return c;
+}
+
+/* ---------- 雷達圖：四個面向（0–10）；ghost＝比較用的上一張（虛線） ---------- */
+function radarSvg(vals,ghost,opt){
+  opt=opt||{};
+  var NS='http://www.w3.org/2000/svg',W=360,H=250,cx=180,cy=125,R=82,L=CareerSim.RADAR_LABELS,n=L.length;
+  var svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('class','radar');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',L.map(function(l,i){return l+' '+vals[i]+(ghost?'（'+(opt.ghostName||'去年')+' '+ghost[i]+'）':'');}).join('，'));
+  function pt(i,v){var a=-Math.PI/2+i*2*Math.PI/n,r=R*v/10;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+  function poly(v,cls){var p=document.createElementNS(NS,'polygon');p.setAttribute('points',v.map(function(x,i){return pt(i,x).map(function(z){return z.toFixed(1);}).join(',');}).join(' '));p.setAttribute('class',cls);svg.appendChild(p);}
+  [2.5,5,7.5,10].forEach(function(k){poly(L.map(function(){return k;}),'rg');});
+  L.forEach(function(l,i){
+    var a=pt(i,10),ln=document.createElementNS(NS,'line');ln.setAttribute('x1',cx);ln.setAttribute('y1',cy);ln.setAttribute('x2',a[0]);ln.setAttribute('y2',a[1]);ln.setAttribute('class','rg');svg.appendChild(ln);
+    var t=pt(i,12.4),tx=document.createElementNS(NS,'text');tx.setAttribute('x',t[0]);tx.setAttribute('y',t[1]+5);tx.setAttribute('text-anchor',Math.abs(t[0]-cx)<5?'middle':(t[0]>cx?'start':'end'));tx.setAttribute('class','rl');
+    tx.textContent=l+' '+vals[i];svg.appendChild(tx);
+  });
+  if(ghost)poly(ghost,'rghost');
+  poly(vals,'rnow');
+  return svg;
+}
+function radarDelta(now,prev,name){
+  if(!prev)return null;
+  var L=CareerSim.RADAR_LABELS,parts=[];
+  now.forEach(function(v,i){var d=v-prev[i];if(d)parts.push(L[i]+(d>0?' +':' ')+d);});
+  return el('div',{class:'muted small rdelta',text:parts.length?'和'+(name||'去年')+'比：'+parts.join('｜'):'和'+(name||'去年')+'比，四個面向都沒變。'});
+}
+
 /* ---------- 一局的紀錄（收藏、匯出用） ---------- */
 function snapshot(){
   var s=G.s,sm=CareerSim.summary(G),b=s.bg;
@@ -1234,26 +1744,28 @@ function snapshot(){
     at:new Date().toISOString(),
     start:'22 歲，大四，住在'+b.city.n+'。'+b.family.t+b.money.t+b.trait.t,
     end:sm.status,
-    words:sm.words,counts:sm.counts,
+    words:sm.words,counts:sm.counts,hardN:sm.hardN,radar0:sm.radar0,radar:sm.radar,maxBurn:sm.maxBurn,maxCases:sm.maxCases,
     choices:s.choices.map(function(c){return {age:c.age,title:c.title,label:c.label,why:c.why||''};}),
     reflections:s.reflections.map(function(r){return {age:r.age,label:r.label,q:r.q,a:r.a||''};}),
-    log:s.log.map(function(y){return {age:y.age,status:y.status,feel:y.feel||'',events:y.events.map(function(e){return {tone:e.tone,text:e.text};})};})
+    log:s.log.map(function(y){return {age:y.age,status:y.status,hard:!!y.hard,radar:y.radar,cases:y.cases||0,burn:y.burn||0,feel:y.feel||'',events:y.events.map(function(e){return {tone:e.tone,text:e.text};})};})
   };
 }
 function fmtDate(iso){try{var d=new Date(iso);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}catch(e){return iso;}}
 function recText(r,title){
-  var L=[];
+  var L=[],RL=CareerSim.RADAR_LABELS;
   L.push((title||'生涯紀錄卡（模擬）')+(r.done===false?'（這局沒玩完，停在 '+r.upto+' 歲）':''));
   L.push('起點：'+r.start);
   L.push((r.done===false?'停下時（'+r.upto+' 歲）：':'40 歲：')+r.end+'（精力'+r.words.energy+'、經濟'+r.words.money+'、支持'+r.words.support+'、意義感'+r.words.meaning+'）');
-  L.push('好事 '+r.counts.pos+' 件、平常 '+r.counts.flat+' 件、難關 '+r.counts.neg+' 件');
+  if(r.radar0&&r.radar)L.push('雷達（22 歲 → '+(r.done===false?r.upto+' 歲':'40 歲')+'，0–10）：'+RL.map(function(l,i){return l+' '+r.radar0[i]+'→'+r.radar[i];}).join('、'));
+  L.push('好事 '+r.counts.pos+' 件、平常 '+r.counts.flat+' 件、難關 '+r.counts.neg+' 件；大難關的年份 '+(r.hardN||0)+' 年');
+  if(r.maxBurn!=null)L.push('耗竭（0–100）最高到 '+r.maxBurn+'；每週個案最多 '+(r.maxCases||0)+' 位');
   L.push('','重大選擇（括號內是我寫的理由）');
   r.choices.forEach(function(c){L.push(c.age+' 歲｜'+c.title+' → '+c.label+(c.why?'（'+c.why+'）':''));});
   L.push('','停下來時寫的話');
   r.reflections.forEach(function(x){L.push(x.age+' 歲｜'+x.q);L.push('  '+(x.a||'（沒寫）'));});
-  L.push('','時間軸（有難關的年份附上我標的感覺）');
+  L.push('','時間軸（雷達依序是精力/經濟/支持/意義感；在助人現場的年份附上每週個案量和耗竭；有難關的年份附上我標的感覺）');
   r.log.forEach(function(y){
-    L.push(y.age+' 歲｜'+y.status+(y.feel?'｜難關的感覺：'+y.feel:''));
+    L.push(y.age+' 歲｜'+y.status+(y.hard?'｜大難關':'')+(y.radar?'｜雷達 '+y.radar.join('/'):'')+(y.cases?'｜每週個案 '+y.cases+' 位':'')+(y.burn?'｜耗竭 '+y.burn:'')+(y.feel?'｜難關的感覺：'+y.feel:''));
     y.events.forEach(function(e){L.push('  ['+TONE[e.tone]+'] '+e.text);});
   });
   return L.join('\n');
@@ -1263,17 +1775,20 @@ function allText(list){
 }
 function analysisPrompt(list){
   return [
-    '我玩了 '+list.length+' 局（沒玩完的局會標「停在幾歲」）「心輔系畢業之後，你的 N 種人生」生涯模擬遊戲：設定在台灣、心理與輔導相關學系畢業後的 22 到 40 歲，只模擬「工作者」這一個角色。遊戲裡的起點、事件和機率是隨機設計的，不是我的真實人生，也不是預測；但「我選了什麼、為什麼選、碰到難關時標的感覺、停下來時寫的話」是我自己的反應。',
+    '我玩了 '+list.length+' 局（沒玩完的局會標「停在幾歲」）「心輔系畢業之後，你的 N 種人生」生涯模擬遊戲：設定在台灣、心理與輔導相關學系畢業後的 22 到 40 歲，只模擬「工作者」這一個角色，而且刻意放大了起伏（每個十年至少兩個大難關）。遊戲裡的起點、事件和機率是隨機設計的，不是我的真實人生，也不是預測；但「我選了什麼、為什麼選、碰到難關時標的感覺、停下來時寫的話」是我自己的反應。',
     '',
     '請根據下面的紀錄，幫我整理：',
     '1. 我的選擇偏好：反覆出現的選擇方向（例如求穩定或願意冒險、留在助人現場或離開、先考試或先工作）。每一點都引用紀錄裡的具體選擇和我寫的理由當證據。',
-    '2. 我對關卡的態度：碰到落榜、約聘到期、案量不穩這類難關時，我標的感覺和接下來的選擇有什麼模式？是撐下去、調整、換方向，還是暫停？',
-    '3. 局與局之間的差異：起點不同、碰到的難關不同時，我的選擇有沒有跟著變？哪些選擇不管起點怎樣都沒變？',
-    '4. 我寫下的話裡反覆出現的字或主題，用我的原話列出來。',
-    '5. 給我 3 個開放式問題，讓我拿去和老師、督導或同學聊。',
+    '2. 我對關卡的態度：碰到落榜、約聘到期、國考沒上、被申訴、案量不穩這類難關時，我標的感覺和接下來的選擇有什麼模式？是撐下去、調整、換方向，還是暫停？',
+    '3. 大難關的年份：我那幾年標了什麼心情、寫了什麼、接著做了什麼決定？和平常的年份比，有什麼不一樣？',
+    '4. 雷達（精力、經濟、支持、意義感，0–10）：哪幾個面向一路往下、哪幾個撐住？大難關來的時候，雷達長什麼樣子？',
+    '5. 這一行的兩難（標了「兩難｜」的路口，例如要不要通報、要不要說出晤談內容、要不要多接個案）和「要不要開始帶人」：我怎麼選、理由是什麼？這些選擇和每週個案量、耗竭的高低有沒有關係？',
+    '6. 局與局之間的差異：起點不同、碰到的難關不同時，我的選擇有沒有跟著變？哪些選擇不管起點怎樣都沒變？',
+    '7. 我寫下的話裡反覆出現的字或主題，用我的原話列出來。',
+    '8. 給我 3 個開放式問題，讓我拿去和老師、督導或同學聊。',
     '',
     '規則：',
-    '- 分清楚「遊戲隨機給的」和「我自己選的」，只分析後者；難關本身是隨機的，重點是我怎麼回應。',
+    '- 分清楚「遊戲隨機給的」和「我自己選的」，只分析後者；難關本身是隨機的，重點是我怎麼回應。用「跳到下一個難關」略過的年份，選擇是隨機的，也不算我的選擇（紀錄裡寫「隨機選了」的就是）。',
     '- 每個觀察都附上紀錄裡的證據；證據不夠就直說不夠，不要推測。',
     '- 不做心理診斷、不貼人格標籤、不評價選擇的好壞、不建議我該走哪條路。',
     '- 用台灣繁體中文、平實口語。',
@@ -1289,6 +1804,7 @@ function analysisPrompt(list){
 function renderEnd(){
   clear();
   app.appendChild(topbar());
+  window.scrollTo(0,0);
   var r=snapshot();
   var card=el('div',{class:'card',id:'recordcard'});
   card.appendChild(el('h1',{text:'生涯紀錄卡'}));
@@ -1297,8 +1813,15 @@ function renderEnd(){
   card.appendChild(el('div',{class:'chips'},[
     el('span',{class:'chip',text:'好事 '+r.counts.pos+' 件'}),
     el('span',{class:'chip',text:'平常 '+r.counts.flat+' 件'}),
-    el('span',{class:'chip',text:'難關 '+r.counts.neg+' 件'})
+    el('span',{class:'chip',text:'難關 '+r.counts.neg+' 件'}),
+    el('span',{class:'chip big',text:'大難關 '+r.hardN+' 年'}),
+    r.maxBurn>0?el('span',{class:'chip',text:'耗竭最高 '+r.maxBurn}):null,
+    r.maxCases>0?el('span',{class:'chip',text:'每週個案最多 '+r.maxCases+' 位'}):null
   ]));
+  card.appendChild(el('h2',{text:'起點和 40 歲的雷達'}));
+  card.appendChild(radarSvg(r.radar,r.radar0,{ghostName:'起點'}));
+  card.appendChild(el('div',{class:'muted small center',text:'虛線是 22 歲的起點，實線是 40 歲。'}));
+  card.appendChild(radarDelta(r.radar,r.radar0,'起點'));
   card.appendChild(el('h2',{text:'重大選擇'}));
   card.appendChild(el('ul',{class:'tl'},r.choices.map(function(c){
     return el('li',{},[el('div',{class:'a',text:c.age+' 歲'}),el('div',{},[
@@ -1309,14 +1832,14 @@ function renderEnd(){
   card.appendChild(el('h2',{text:CONFIG.REFLECT_INPUT?'我留下的話':'停下來想過的問題'}));
   r.reflections.forEach(function(x){
     var kids=[el('div',{class:'rq',text:x.age+' 歲｜'+x.label+'｜'+x.q})];
-    if(CONFIG.REFLECT_INPUT)kids.push(el('div',{class:x.a?'ra':'ra skip',text:x.a||'（跳過）'}));
+    if(CONFIG.REFLECT_INPUT)kids.push(el('div',{class:x.a?'ra':'ra skip',text:x.a||'（留白）'}));
     card.appendChild(el('div',{class:'ref'},kids));
   });
   card.appendChild(el('h2',{text:'時間軸'}));
   card.appendChild(el('ul',{class:'tl'},r.log.map(function(y){
-    var evs=el('div',{},[el('div',{class:'st',text:y.status+(y.feel?'｜難關的感覺：'+y.feel:'')})]);
+    var evs=el('div',{},[el('div',{class:'st',text:(y.hard?'大難關｜':'')+y.status+(y.feel?'｜難關的感覺：'+y.feel:'')})]);
     y.events.forEach(function(e){evs.appendChild(el('div',{class:'e'},[el('span',{class:'dot '+e.tone}),e.text]));});
-    return el('li',{},[el('div',{class:'a',text:y.age}),evs]);
+    return el('li',{class:y.hard?'hardrow':''},[el('div',{class:'a',text:y.age}),evs]);
   })));
   app.appendChild(card);
 
@@ -1327,14 +1850,14 @@ function renderEnd(){
   fav.appendChild(el('button',{class:'btn',text:'打開這次的紀錄（可複製給 AI 分析）',onclick:renderFavs}));
   app.appendChild(fav);
 
-  if(!G.logged){G.logged=true;RUNS.push({first:r.choices.length?r.choices[0].label:'（沒有做選擇）',end:r.end,c:r.counts});}
+  if(!G.logged){G.logged=true;RUNS.push({first:r.choices.length?r.choices[0].label:'（沒有做選擇）',end:r.end,c:r.counts,h:r.hardN});}
   if(RUNS.length>1){
     var rc=el('div',{class:'card'});
     rc.appendChild(el('h2',{text:'這幾局的路'}));
     rc.appendChild(el('ul',{class:'tl'},RUNS.map(function(x,i){
       return el('li',{},[el('div',{class:'a',text:'第 '+(i+1)+' 局'}),el('div',{},[
         el('div',{class:'e',text:'22 歲選了「'+x.first+'」'}),
-        el('div',{class:'st',text:'40 歲：'+x.end+'｜好事 '+x.c.pos+'、平常 '+x.c.flat+'、難關 '+x.c.neg})
+        el('div',{class:'st',text:'40 歲：'+x.end+'｜大難關 '+x.h+' 年｜好事 '+x.c.pos+'、平常 '+x.c.flat+'、難關 '+x.c.neg})
       ])]);
     })));
     app.appendChild(rc);
@@ -1385,7 +1908,7 @@ function renderFavs(){
       var box=el('div',{class:'ref'});
       box.appendChild(el('div',{class:'rq',text:'第 '+idx+' 局｜'+fmtDate(r.at)+(r.done===false?'｜沒玩完，停在 '+r.upto+' 歲':'')}));
       box.appendChild(el('div',{class:'small',text:'22 歲選了「'+(r.choices[0]?r.choices[0].label:'—')+'」'}));
-      box.appendChild(el('div',{class:'muted small',text:(r.done===false?'停下時：':'40 歲：')+r.end+'｜好事 '+r.counts.pos+'、平常 '+r.counts.flat+'、難關 '+r.counts.neg}));
+      box.appendChild(el('div',{class:'muted small',text:(r.done===false?'停下時：':'40 歲：')+r.end+'｜大難關 '+(r.hardN||0)+' 年｜好事 '+r.counts.pos+'、平常 '+r.counts.flat+'、難關 '+r.counts.neg}));
       var body=el('div',{class:'ai hide',text:recText(r)});
       var tg=el('button',{class:'link',text:'展開',onclick:function(){var h=body.className.indexOf('hide')>=0;body.className=h?'ai':'ai hide';tg.textContent=h?'收起':'展開';}});
       var del=el('button',{class:'link',text:'刪除',onclick:function(){
