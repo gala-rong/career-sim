@@ -295,14 +295,16 @@ function inOrg(s){var j=s.job;return !!(j&&!j.temp&&j.contract!=='自行接案'&
 /* 在助人現場：在助人場域有正式工作（有證照，或還沒證照的助理），或正在實習 */
 function helping(s){var j=s.job;if(s.phase==='grad')return !!s.inIntern;return !!(s.phase==='work'&&j&&!j.temp&&SETTINGS[j.setting].help);}
 function fullHelper(s){return helping(s)&&s.phase==='work'&&s.licensed;}
-function recent(s,id){return s.seenAt[id]!=null&&s.age-s.seenAt[id]<=2;}
+function recent(s,id){return s.seenAt[id]!=null&&s.age-s.seenAt[id]<=3;}
 /* 每週個案量（遊戲設定，不是統計） */
-var CASES={school:22,univ:18,community:20,hospital:24,clinic:14,eap:12,mobile:26};
+var CASES={school:22,univ:18,community:21,hospital:24,clinic:14,eap:13,mobile:18};
 function casesFor(s,rng){
   if(s.phase==='grad')return s.inIntern?8:0;
   if(!helping(s))return 0;
   var j=s.job,b=CASES[j.setting]||16;
   if(j.setting==='clinic'&&j.contract==='自行接案')b=10+Math.min(10,j.years*3);
+  /* 行動心理師：論件計酬，案量看這一年接到幾個合作單位，起伏很大 */
+  if(j.setting==='mobile')b=(s.mobLoad!=null?s.mobLoad:16)+Math.round(rng.next()*10-5);
   if(!s.licensed)b=6;
   if(s.supv==='clinical')b-=6;if(s.supv==='admin')b-=10;
   if((s.extraCasesUntil||0)>=s.age)b+=s.extraCases||0;
@@ -311,6 +313,8 @@ function casesFor(s,rng){
 }
 /* 耗竭（0–100）：個案量超過每週 14 位就累積；高風險個案、支持不夠會加速；督導、休假會降 */
 var HEAVY=['in3','w9','bg1','bg2','w8','mo3','ho4','un4','sc2','un2','co4','nl2','sv2'];
+/* 不確定感：收入突然掉一截、沒有同事。文獻和行動心理師的經驗分享都指向這裡，而不是個案量 */
+var SHAKY=['mo10','mo11','mo13','mo14'];
 var REST=['w21','w22','a6','w19','a10'];
 function burnWord(b){return b<30?'還好':b<55?'在累積':b<80?'同理疲乏':'快撐不住';}
 function burnTick(g,evs){
@@ -321,6 +325,8 @@ function burnTick(g,evs){
     if(s.stats.support<=3)d+=5;else if(s.stats.support>=7)d-=4;
     if(s.flags.goodSup)d-=3;
     if(s.supv==='admin')d+=3;
+    evs.forEach(function(e){if(SHAKY.indexOf(e.id)>=0)d+=7;});
+    if(s.job&&s.job.setting==='mobile'&&!s.flags.mobPeer)d+=5; /* 沒有同事、沒有固定督導 */
     d+=g.rng.next()*6-3;
   }else d=-15;
   evs.forEach(function(e){if(REST.indexOf(e.id)>=0)d-=10;});
@@ -533,11 +539,15 @@ E('cf1','neg',1,{ph:['work'],when:function(s){return helping(s)&&s.burn>=55;},wf
 E('cf2','neg',1,{ph:['work'],when:function(s){return helping(s)&&s.burn>=55;},wf:function(s){return 1+(s.burn-55)/15;},text:'你開始害怕手機響。下班後看到單位群組跳出通知，胃會先縮一下。',fx:{energy:-1}});
 E('cf3','flat',.9,{ph:['work'],once:true,when:function(s){return helping(s)&&s.burn>=45;},text:'朋友跟你抱怨工作，你下意識用晤談的語氣回他。他笑著說：「你可以先不用當心理師沒關係。」',fx:{support:1}});
 /* 職業包・人生撞進晤談室：同一件人生大事，在這一行的代價 */
-E('x1','neg',3,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&recent(s,'bg6');},text:'長輩過世後沒多久，一位個案談起失去奶奶。你聽到一半眼眶熱了，得停下來喝一口水。那週的督導時間，你談的是你自己。',fx:{energy:-1,support:1}});
-E('x2','neg',3,{ph:['work'],once:true,when:function(s){return helping(s)&&recent(s,'care1');},text:'你一邊排家人的回診，一邊聽個案說照顧爸媽有多累。下班後，你分不太清楚哪些累是他的、哪些是你的。',fx:{energy:-1}});
+E('x1','neg',5,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&recent(s,'bg6');},text:'長輩過世後沒多久，一位個案談起失去奶奶。你聽到一半眼眶熱了，得停下來喝一口水。那週的督導時間，你談的是你自己。',fx:{energy:-1,support:1}});
+E('x2','neg',5,{ph:['work'],once:true,when:function(s){return helping(s)&&recent(s,'care1');},text:'你一邊排家人的回診，一邊聽個案說照顧爸媽有多累。下班後，你分不太清楚哪些累是他的、哪些是你的。',fx:{energy:-1}});
 E('x3','neg',2.5,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&(recent(s,'bg5')||s.burn>=70);},text:'晤談時你恍神了幾秒，個案停下來問：「你還好嗎？」你說還好，心裡知道不太好。',fx:{meaning:-1}});
-E('x4','flat',3,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&recent(s,'bg7');},text:'你拄著拐杖回到會談室。個案第一句話是問你的腳，你突然不太知道，怎麼當那個被關心的人。'});
-E('x5','flat',3,{ph:['work'],once:true,when:function(s){return helping(s)&&recent(s,'fam2');},text:'個案說他為了家裡，放棄了想念的科系。你點著頭，想起自己那個月多接的那份工作。',fx:{meaning:1}});
+E('x4','flat',5,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&recent(s,'bg7');},text:'你拄著拐杖回到會談室。個案第一句話是問你的腳，你突然不太知道，怎麼當那個被關心的人。'});
+E('x6','flat',4,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&recent(s,'a3');},text:'搬家那個月，一位個案也在談搬家，談失去熟悉的地方。你一邊回應，一邊想著家裡那幾箱還沒拆的紙箱。',fx:{meaning:1}});
+E('x7','flat',4,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&(recent(s,'fam1')||recent(s,'fam3')||recent(s,'fam4'));},text:'個案說家人一直問他什麼時候要找份穩定的工作。你點著頭，想起自己過年時被問的那些話。',fx:{support:1}});
+E('x8','neg',4,{ph:['work','grad'],once:true,when:function(s){return helping(s)&&(recent(s,'w20')||recent(s,'a7')||s.stats.money<=2);},text:'個案說他可能付不起下一次的諮商費。你回應他的時候，腦中閃過自己這個月的帳單，突然很懂他在怕什麼。',fx:{meaning:1,energy:-1}});
+E('x9','neg',4,{ph:['work'],once:true,when:function(s){return helping(s)&&(recent(s,'gp1')||recent(s,'w17')||recent(s,'w18'));},text:'個案說他覺得同學都走得比他快。你聽著，想起自己也曾經把群組通知關掉的那一年。',fx:{meaning:1}});
+E('x5','flat',5,{ph:['work'],once:true,when:function(s){return helping(s)&&recent(s,'fam2');},text:'個案說他為了家裡，放棄了想念的科系。你點著頭，想起自己那個月多接的那份工作。',fx:{meaning:1}});
 E('care1','neg',.6,{ph:['work'],any:true,life:true,when:function(s){return s.age>=28&&s.age<=38&&s.careDone<1&&inOrg(s);},once:true,text:'家裡有長輩需要人照顧，家人們開了一次很長的會，誰負責什麼，結論還沒有出來。',fx:{energy:-1},fn:function(g){g.s.needDecision='care';}});
 
 /* 學校 */
@@ -581,6 +591,12 @@ E('mo5','neg',.8,{ph:['work'],st:['mobile'],text:'你在一間學校只待一個
 E('mo6','pos',1,{ph:['work'],st:['mobile'],text:'一位輔導老師說，有你固定來，他們終於敢把比較難的個案接下來。',fx:{meaning:1}});
 E('mo7','pos',1,{ph:['work'],st:['mobile'],text:'你把同一區的學校排在同一天，路上的時間少了很多，也比較有力氣寫紀錄。',fx:{energy:1}});
 E('mo8','flat',1,{ph:['work'],st:['mobile'],text:'工作時間很有彈性，但勞健保、保險和報稅都要自己處理，你花了一個週末才搞懂。'});
+E('mo10','neg',.9,{ph:['work'],st:['mobile'],text:'颱風假、停課接連來，這個月有一半的場次取消。按場次計酬，取消就是沒有收入。',fx:{money:-2}});
+E('mo11','neg',.6,{ph:['work'],st:['mobile'],once:true,when:function(s){return s.job.years>=1;},text:'一間主要合作的機構換了承辦人，新承辦人想找自己認識的心理師。下學期，你少了一整天的案量。',fx:{money:-2,meaning:-1},fn:function(g){g.s.mobLoad=Math.max(6,(g.s.mobLoad||16)-5);}});
+E('mo13','neg',.8,{ph:['work'],st:['mobile'],once:true,text:'你發燒躺了一個禮拜。沒有病假，也沒有人代班，這一週的收入是零，取消的個案還要一個一個重新約。',fx:{money:-1,energy:-1}});
+E('mo14','neg',.9,{ph:['work'],st:['mobile'],when:function(s){return !s.flags.mobPeer;},text:'連續好幾週，你在三個地方之間移動，沒有一個地方有你的位子，也沒有人能一起吃午餐、聊一下剛剛那個個案。',fx:{support:-2}});
+E('mo15','pos',.8,{ph:['work'],st:['mobile'],once:true,text:'你和幾位行動心理師組了固定的同儕督導小組，每個月見一次面。第一次聚會，大家都在講自己的「小月」。',fx:{support:2},fn:function(g){g.s.flags.mobPeer=true;}});
+E('mo16','pos',.7,{ph:['work'],st:['mobile'],when:function(s){return s.job.years>=2;},text:'這學期是「大月」，案量和講座都排滿。你把多出來的收入存起來，留給寒暑假。',fx:{money:2,energy:-1}});
 E('mo9','pos',.8,{ph:['work'],st:['mobile'],when:function(s){return s.job.years>=2;},text:'合作久了，有一間機構邀你一起規劃明年的方案。',fx:{support:1}});
 /* 非營利 */
 E('ng1','pos',1,{ph:['work'],st:['ngo'],text:'活動日結束，志工們留下來一起收拾，有人說這是他今年最有意義的一天。',fx:{meaning:1}});
@@ -701,7 +717,7 @@ function materialize(g,e){
   return {id:e.id,tone:e.tone,text:text,fx:e.fx,set:e.set,big:BIG_IDS.indexOf(e.id)>=0};
 }
 /* 大難關：真正卡住人生的事。系統事件（落榜、不續約、國考沒上…）在產生時直接標 big */
-var BIG_IDS=['in3','in5','w19','w20','care1','bg1','bg2','bg3','bg4','bg5','bg6','bg7','bg8','bg9','bg10'];
+var BIG_IDS=['in3','in5','w19','w20','care1','bg1','bg2','bg3','bg4','bg5','bg6','bg7','bg8','bg9','bg10','mo11'];
 /* 中等的好事：跳的時候偶爾停下來 */
 var GOOD_IDS=['in6','sc1','un1','co1','cl1','mo6','w3','w6','sl2','ho1','gr8','a9','ea1','ux1'];
 /* 每個十年保證大難關時加重的事件（要在那個年紀可能發生） */
@@ -808,8 +824,9 @@ function workTick(g,M){
     }
   }
   if(j&&j.setting==='mobile'&&j.years>=1){
-    if(rng.chance(.3))M.push({big:true,tone:'neg',text:'一間合作的學校今年沒有續約，你的行程空出一大塊，收入也跟著少了一截。',fx:{money:-1}});
-    else if(rng.chance(.3))M.push({tone:'pos',text:'又有一間學校主動來問合作，你的行事曆又滿了一點。',fx:{money:1}});
+    if(s.mobLoad==null)s.mobLoad=16;
+    if(rng.chance(.3)){s.mobLoad=Math.max(6,s.mobLoad-6);M.push({big:true,tone:'neg',text:'一間合作的學校今年沒有續約，你的行程空出一大塊，收入也跟著少了一截。',fx:{money:-1}});}
+    else if(rng.chance(.3)){s.mobLoad=Math.min(26,s.mobLoad+5);M.push({tone:'pos',text:'又有一間學校主動來問合作，你的行事曆又滿了一點。',fx:{money:1}});}
   }
   if(j&&!j.temp&&j.contract==='約聘'&&j.years>=1){
     if(rng.chance(BAL.noRenew)){
@@ -867,7 +884,7 @@ function applyJob(g,k){
   if(ok){
     var contract=pickContract(rng,k);
     var assist=st.lic&&!s.licensed;
-    s.job={setting:k,contract:contract,years:0,temp:false,assist:assist};s.supv=null;
+    s.job={setting:k,contract:contract,years:0,temp:false,assist:assist};s.supv=null;s.mobLoad=null;
     if(s.firstJobAge==null)s.firstJobAge=s.age+1;
     var tx='你錄取了'+st.name+'，職稱是'+(assist?'助理或專案人員':roleTitle(s))+'。';
     if(contract==='約聘')tx+='合約是約聘性質，是否續約要看預算與員額。';
@@ -1221,6 +1238,9 @@ var SOURCES=[
   {id:'S6',num:'機構任職的諮商心理師月薪約 4 萬元',src:'同上文章，業界人士說法，非官方薪資調查',url:'https://blog.104.com.tw/trend-of-therapist/'},
   {id:'S7',num:'全台心理諮商所約 236 家，183 家在六都，台北市 69 家',src:'同上文章，未附原始統計單位',url:'https://blog.104.com.tw/trend-of-therapist/'},
   {id:'S8',num:'衛福部 2024 年推出青壯年免費心理諮商，每人 3 次',src:'聯合報報導（抓取內容未顯示報導日期）',url:'https://udn.com/news/story/7266/9380523'},
+  {id:'S9',num:'社區機構的諮商人員，耗竭比私人執業的高（美國 501 位專業諮商人員的調查）',src:'Lawson (2007)，引自 Ohrt & Cunningham, The Professional Counselor 期刊。另一份全國樣本研究也發現社區門診的耗竭高於私人執業和住院單位（Lent & Schwartz, 2012）',url:'https://tpcjournal.nbcc.org/wellness-in-mental-health-agencies/',date:'2026/12/4'},
+  {id:'S10',num:'工作沒有保障（約聘、臨時、自雇）和心理健康變差有關，是重要的工作壓力來源',src:'歐盟職業安全衛生署 OSHwiki：Job insecurity',url:'https://oshwiki.osha.europa.eu/es/themes/job-insecurity',date:'2026/12/4'},
+  {id:'S11',num:'行動心理師論件計酬：寒暑假、颱風假、停課就沒有收入，有明顯的「大小月」；缺少同事和制度上的督導',src:'行動心理師的經驗分享（方格子〈行動之前先學理財〉；臺大心理系季報〈行動心理師心路歷程〉），是個人經驗，不是調查',url:'https://vocus.cc/article/67cf8ceafd89780001abecc9',date:'2026/12/4'},
   {id:'參考',num:'設計參考：《80億分之1》（1 in 8 Billion）',src:'韓國開發者 Jin’s Earth 的網頁人生模擬遊戲（2026/10/5 推出），依聯合國等統計隨機出生、過完一生，並在幾個年齡停下來提問。本遊戲是縮小到台灣心輔系、22 到 40 歲、只看工作的版本；介紹見 4Gamers 報導',url:'https://www.4gamers.com.tw/news/detail/82635/80-billion-to-1-life-simulator-traditional-chinese-172-countries'}
 ];
 var NOTES=[
@@ -1229,7 +1249,7 @@ var NOTES=[
   '遊戲裡的機率（錄取、續約、何時遇到挫折）都是為了模擬而設計的權重，不是統計。下面列的數字是背景資料，供延伸討論用，遊戲裡不直接引用。',
   '查不到公開資料的部分（各場域薪資、各場域錄取率、實際執業人數）一律不放數字；部分數字出自媒體引述，未能查到原始表。法規與制度可能已修正，請以最新公告為準。',
   '這一版刻意放大起伏：每件事對精力、經濟、支持、意義感的影響放大，每個十年至少會碰到兩個「大難關」；工作卡住的年份，生活裡的難關也比較容易一起來。這是為了讓你感受這一行可能遇到的困境，不是真實的機率。',
-  '每週個案量、耗竭的門檻（每週 14 位）和累積速度都是遊戲設定，用來呈現不同場域的負荷差異，不是調查數字。',
+  '每週個案量、耗竭的門檻（每週 14 位）和累積速度都是遊戲設定，用來呈現不同場域的負荷差異，不是調查數字。在機構裡，壓力比較多來自案量和行政；行動心理師的個案量不一定比較多，難的是不確定：合作單位會增減、停課就沒有收入、身邊沒有同事。遊戲照這個差別設計（見 S9–S11）。',
   '只模擬「工作者」這一個角色：結婚、收入刻意不放進遊戲，留給延伸討論。少數幾件生活意外（長輩過世、車禍、家人需要照顧）會撞進來，因為工作之外的事，常常就是讓工作撐不住的那一件。',
   '內容包含落榜、疲憊、個案危機、被申訴等情境，不描寫自傷細節。任何時候覺得不舒服，都可以停下來；如果現實裡正被壓力壓著，安心專線 1925（24 小時）可以找人說說。',
   '選了之後，結果會在之後的日子裡慢慢出現，不一定如你所願。',
@@ -1391,7 +1411,7 @@ function showSources(){
     sh.appendChild(el('ul',{},CareerSim.SOURCES.map(function(s){
       return el('li',{},[
         el('span',{class:'srcn',text:s.id+'　'+s.num}),el('br'),
-        el('span',{class:'muted',text:s.src+'。取得日期 2026/11/30。'}),el('br'),
+        el('span',{class:'muted',text:s.src+'。取得日期 '+(s.date||'2026/11/30')+'。'}),el('br'),
         el('a',{href:s.url,target:'_blank',rel:'noopener noreferrer',text:s.url})
       ]);
     })));
@@ -1428,7 +1448,7 @@ var GUIDE=[
   ['這個遊戲想做什麼','讓你用十分鐘左右，過一次心理與輔導相關學系畢業生從 22 到 40 歲的工作人生，感受這個領域可能遇到的困境：考不上、等不到正職、約聘到期、國考、個案和督導撐不住。它不是預測，不是測驗你適不適合這一行，也不能取代生涯諮商。'],
   ['這一版刻意放大的事','真實的人生不會這麼密集，但遊戲有意營造起伏比較大的人生：每件事對精力、經濟、支持、意義感的影響都放大，每個十年至少會碰到兩個「大難關」；工作正卡住的年份，長輩過世、車禍這類生活的難關也比較容易一起來。好的取捨會讓雷達比較撐得住，但大難關還是會來——取捨改變的是機率和傷害的大小，不是讓它不發生。'],
   ['怎麼玩','每一年會看到一到三件事，有時遇到要你做決定的路口（考研究所、申請實習、投哪個工作、要不要換場域）。按「下一年」一年一年走；想快一點，按「跳到下一個難關」：中間的年份會隨機幫你選、反思題留白，停在下一個大難關（偶爾停在好事），跨進 30、40 歲時也會停下來看十年回顧。每一年下方的雷達圖是精力、經濟、支持、意義感四個面向，虛線是去年的樣子。'],
-  ['這一行才有的東西','年紀右邊是這一行的儀表：在助人現場時，每週接幾位個案，和累積的耗竭（0–100）。個案量超過每週 14 位就會慢慢累積，高風險個案、支持不夠會更快，督導、休假會降下來；耗竭太高，會出現同理疲乏，甚至撐不住。執業之後還會遇到這一行才有的兩難（要不要通報、要不要說出晤談內容、要不要多接個案），執業五年左右會被問要不要開始帶人。長輩過世、家人生病這類人生大事，也會跟著你走進會談室。'],
+  ['這一行才有的東西','年紀右邊是這一行的儀表：在助人現場時，每週接幾位個案，和累積的耗竭（0–100）。個案量超過每週 14 位就會慢慢累積，高風險個案、支持不夠會更快，督導、休假會降下來；行動心理師另外會被收入突然掉一截、沒有同事這類不確定感推高；耗竭太高，會出現同理疲乏，甚至撐不住。執業之後還會遇到這一行才有的兩難（要不要通報、要不要說出晤談內容、要不要多接個案），執業五年左右會被問要不要開始帶人。長輩過世、家人生病這類人生大事，也會跟著你走進會談室。'],
   ['遇到難關時，試試這樣做','先停三秒，在心裡默念一次這一年的難關，像是「研究所沒考上，家裡在等我的收入」。然後在下面選一個最接近的心情。停下來的反思題，想寫就寫幾個字，也可以留白。這些心情和字，比這一局最後走到哪裡更重要。'],
   ['刻意調整過的地方','遊戲裡的機率（錄取、續約、什麼時候遇到難關）都是設計出來的權重，不是統計。只模擬「工作者」這一個角色：結婚、收入刻意不放進來，留給延伸討論；只放了少數幾件會撞進來的生活意外。薪資只寫怎麼給（固定月薪、拆帳、按場次），不寫數字。個案的危機只寫到「高風險」，不描寫自傷細節。'],
   ['玩完之後','每一局都會自動記在這個分頁裡（關掉分頁就清掉，不會送到任何地方）。在結局或「這次的紀錄」裡按「複製給 AI 分析」，會把你玩過的每一局和一段寫好的指示一起打包，貼給你常用的 AI，就能請它整理你的選擇習慣、你面對難關時的反應，和你寫下的話。'],
