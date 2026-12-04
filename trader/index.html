@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>進場之後，你的 N 種人生（交易員版）</title>
+<style>
+:root{
+  color-scheme: light;
+  /* 報表紙、墨、看盤牆：台股慣例紅漲綠跌 */
+  --bg:#ECEFF2; --card:#FFFFFF; --ink:#1C2833; --muted:#5A6672; --line:#D2D8DE;
+  --accent:#1C2833; --accent-ink:#FFFFFF; --accent-soft:#E1E6EB;
+  --board:#16212C; --led:#F2B544; --up:#D2283C; --dn:#0B8A5C;
+  --pos-bg:#E2EBF5; --pos-ink:#2A5585;
+  --flat-bg:#E6EAEE; --flat-ink:#4A5662;
+  --neg-bg:#F6E6C6; --neg-ink:#7A4A00;
+  --font:'PingFang TC','Noto Sans TC','Microsoft JhengHei','Heiti TC',sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.75;font-variant-numeric:tabular-nums}
+#app{max-width:640px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{font-weight:800;line-height:1.35;margin:0 0 .5em;letter-spacing:-.005em}
+h1{font-size:1.6rem} h2{font-size:1.22rem} h3{font-size:1.02rem}
+p{margin:.5em 0}
+.muted{color:var(--muted);font-size:.9rem}
+.small{font-size:.85rem}
+.center{text-align:center}
+.hide{display:none!important}
+
+/* ---------- 頂列、選單 ---------- */
+.topbar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 4px}
+.topbar>.muted{font-size:.84rem;font-weight:600;color:var(--muted)}
+.burger{background:transparent;border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:40px;font-size:1.15rem;color:var(--ink);cursor:pointer}
+.menu{position:absolute;right:0;top:54px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(22,33,44,.16);z-index:15;min-width:230px;padding:6px}
+.menu button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:none;background:none;font:inherit;color:var(--ink);cursor:pointer;border-radius:6px}
+.menu button:hover{background:var(--accent-soft)}
+
+/* ---------- 按鈕 ---------- */
+.btn{display:block;width:100%;min-height:50px;padding:10px 14px;margin:8px 0;border-radius:8px;border:1.5px solid var(--ink);
+  background:var(--ink);color:#fff;font:inherit;font-weight:700;letter-spacing:.04em;text-align:center;cursor:pointer}
+.btn:hover{background:#2B3B4A}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn.alt:hover{background:var(--accent-soft)}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line);font-weight:500}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn:focus-visible,.opt:focus-visible,textarea:focus-visible,.link:focus-visible,.chipbtn:focus-visible,.burger:focus-visible,.why:focus-visible{outline:3px solid #7C93AA;outline-offset:2px}
+.link{background:none;border:none;color:var(--ink);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 2px}
+.row{display:flex;gap:8px}.row .btn{margin:8px 0}
+
+/* ---------- 卡片（起點、選擇、紀錄卡） ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
+.opt{display:block;width:100%;text-align:left;min-height:54px;padding:12px 14px;margin:8px 0;border-radius:8px;border:1px solid var(--line);
+  border-left:4px solid var(--line);background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--ink);border-left-color:var(--ink)}
+.opt .lab{font-weight:700}
+.opt .sub{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+.q{font-size:1.08rem;font-weight:800;margin:.2em 0 .6em}
+textarea,.why{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+.why{min-height:44px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:.85rem}
+.chip.dbl{background:var(--neg-bg);color:var(--neg-ink)}
+.chipbtn{display:inline-flex;align-items:center;white-space:nowrap;min-height:40px;padding:6px 14px;margin:4px 6px 4px 0;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer}
+.chipbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ---------- 首頁 ---------- */
+.hero{padding:44px 0 8px}
+.hero h1{font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.12;letter-spacing:-.02em;margin:0 0 .45em}
+.hero .lead{font-size:1.08rem;max-width:30em;margin:0;color:#33414E}
+.gcards{list-style:none;margin:28px 0 14px;padding:0;display:grid;grid-template-columns:1fr;gap:0;counter-reset:g;border-top:2px solid var(--ink)}
+.gcard{counter-increment:g;display:grid;align-content:start;grid-template-columns:2.2rem 1fr;column-gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.gcard::before{content:counter(g);grid-row:span 2;font-size:1.5rem;font-weight:800;line-height:1.2;color:var(--ink)}
+.gcard .gk{font-weight:800}
+.gcard .gt{font-size:.94rem;color:#33414E;line-height:1.65}
+@media (min-width:700px){.gcards{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}.gcard{border-bottom:0}}
+.gdet{border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:8px 0 14px;font-size:.92rem;background:#F5F7F9}
+.gdet summary{cursor:pointer;font-weight:700;color:var(--muted);min-height:36px;line-height:36px}
+.gdet ul{margin:.3em 0 .4em 1.1em;padding:0}.gdet li{margin:.3em 0}
+
+/* ---------- 一年 ---------- */
+.year{margin:8px 0 0}
+.yhead{display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px;padding:18px 0 14px;border-bottom:2px solid var(--ink)}
+.agehead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.age{display:inline-flex;align-items:baseline;gap:4px;color:var(--ink)}
+.agen{font-size:4.4rem;font-weight:800;line-height:.9;letter-spacing:-.04em}
+.ageu{font-size:1.2rem;font-weight:700}
+.ymeta{margin-top:8px;font-size:.9rem;color:var(--muted);line-height:1.5}
+.ymeta .yr{font-weight:800;color:var(--ink);margin-right:.6em}
+.status{color:var(--muted)}
+.bigtag{background:var(--ink);color:#F2B544;font-size:.8rem;font-weight:800;border-radius:4px;padding:3px 9px;letter-spacing:.08em}
+.abig{text-align:right;line-height:1.2}
+.alab{font-size:.8rem;color:var(--muted);font-weight:700}
+.anum{font-size:2.3rem;font-weight:800;letter-spacing:-.02em}
+.anum small{font-size:.95rem;font-weight:700}
+.ar{font-weight:800;font-size:.95rem}
+.ar.up{color:var(--up)}.ar.dn{color:var(--dn)}.ar.fl{color:var(--muted)}
+.asub{font-size:.8rem;color:var(--muted);margin-top:2px}
+.ddbar{width:120px;height:6px;margin:6px 0 0 auto;background:#DCE2E7;border-radius:3px;overflow:hidden}
+.ddbar i{display:block;height:100%;background:var(--dn)}
+.ddbar.deep i{background:#B86A00}
+.ymeta .stage{display:inline-block;font-weight:700;color:var(--ink);background:var(--accent-soft);border-radius:4px;padding:0 7px;margin-right:.6em;font-size:.82rem}
+.past .ddbar{display:none}
+.mktbox{margin:14px 0 6px;padding:2px 0 10px;border-bottom:1px solid var(--line)}
+.mkt{font-size:.92rem;padding:3px 0;color:#33414E}
+.mkt.acctline{font-weight:600;color:var(--ink)}
+.mkt.dbl{font-weight:800;color:var(--ink);background:#FFF4DC;border-left:4px solid #E0A526;padding:6px 10px;margin:6px 0}
+.evlist{margin-top:6px}
+.ev{position:relative;border-left:4px solid var(--line);padding:4px 0 4px 14px;margin:14px 0;font-size:1.02rem;line-height:1.7}
+.ev.pos{border-color:#5B8BC2}.ev.flat{border-color:#B4BEC8}.ev.neg{border-color:#D99A2B}
+.tag{display:inline-block;font-size:.74rem;font-weight:800;border-radius:4px;padding:1px 7px;margin-right:8px;vertical-align:2px;letter-spacing:.06em}
+.tag.pos{background:var(--pos-bg);color:var(--pos-ink)}
+.tag.flat{background:var(--flat-bg);color:var(--flat-ink)}
+.tag.neg{background:var(--neg-bg);color:var(--neg-ink)}
+.feel{margin:14px 0 6px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.feel .chipbtn{min-height:36px;padding:4px 12px}
+.yside{margin-top:10px}
+.radar{width:100%;max-width:380px;display:block;margin:6px auto 0}
+.radar .rg{fill:none;stroke:#CBD3DB;stroke-width:1}
+.radar .rnow{fill:rgba(28,40,51,.14);stroke:var(--ink);stroke-width:2}
+.radar .rghost{fill:none;stroke:#8A96A3;stroke-width:1.5;stroke-dasharray:4 3}
+.radar .rl{font-size:12px;fill:#46525D;font-family:var(--font)}
+.rdelta{text-align:center;margin:2px 0 8px}
+@media (min-width:900px){
+  #app{max-width:1080px;padding:0 28px 40px}
+  .agen{font-size:5.4rem}
+  .anum{font-size:2.8rem}
+  /* 桌機：左邊是大事記（含雷達圖），右邊是做選擇的地方 */
+  #app.game{display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:40px;align-items:start}
+  #app.game>.topbar{grid-column:1 / -1}
+  #app.game>#feed{grid-column:1;min-width:0}
+  #app.game>#step,#app.game>#autostop{grid-column:2}
+  /* 選擇格跟著螢幕高度自己找位置：空間夠就落在中下段（上方留白：下方留白＝3：1），空間不夠就貼滿、在格子裡捲 */
+  #app.game>#step{grid-row:2;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:auto;padding:16px 2px;scrollbar-width:thin}
+  #app.game>#step::before{content:'';flex:3 1 0}
+  #app.game>#step::after{content:'';flex:1 1 0}
+  #app.game>#step>*{flex:none}
+  #app.game>#autostop{grid-row:3}
+  .yside .radar{max-width:340px;margin-left:0}
+  .yside .rdelta{text-align:left}
+}
+
+/* ---------- 大事記：過去的年份收成摘要 ---------- */
+.year{scroll-margin-top:10px}
+.year.past{padding:2px 0 8px;border-bottom:1px solid var(--line);color:#3A4754}
+.past .yhead{padding:12px 0 2px;border-bottom:0;align-items:center}
+.past .agehead{gap:8px}
+.past .agen{font-size:1.75rem;letter-spacing:-.02em}
+.past .ageu{font-size:.9rem}
+.past .bigtag{font-size:.7rem;padding:1px 7px}
+.past .ymeta{margin-top:0;font-size:.8rem}
+.past .anum{font-size:1.15rem}
+.past .anum small{font-size:.75rem}
+.past .ar{font-size:.8rem}
+.past .alab,.past .asub,.past .yside,.past .feel,.past .why,.past .rdelta,.past .mkt:not(.acctline):not(.dbl){display:none}
+.past .mktbox{margin:0;padding:0;border:0}
+.past .mkt{font-size:.82rem;padding:1px 0}
+.past .mkt.acctline{font-weight:500;color:var(--muted)}
+.past .mkt.dbl{padding:3px 8px;margin:4px 0}
+.past .ev{margin:6px 0;padding:1px 0 1px 10px;font-size:.9rem;line-height:1.6;border-left-width:3px}
+.past .tag{font-size:.68rem;padding:0 5px}
+.past>.ymain>.muted{margin-top:4px!important;font-size:.8rem}
+@media (min-width:900px){.past .agen{font-size:1.9rem}}
+
+/* ---------- 底部操作列 ---------- */
+.dock{position:sticky;bottom:0;z-index:6;margin:18px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(236,239,242,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:2px solid var(--ink)}
+.dock .focus{background:none;border:0;border-radius:0;padding:0;margin:0}
+.dock .focus .q{font-size:.88rem;margin:0 0 4px;color:var(--muted)}
+.chiprow{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chiprow::-webkit-scrollbar{display:none}
+.dock .focus .muted{font-size:.78rem;line-height:1.45;margin-top:2px}
+.dock .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.dock .acts .btn{margin:0;min-height:48px}
+.dock .acts .btn:only-child{grid-column:1 / -1}
+@media (min-width:900px){
+  .dock{position:static;margin:0;padding:16px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:0 0 10px 10px;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dock .focus .q{font-size:1rem;color:var(--ink);font-weight:800;margin-bottom:8px}
+  .chiprow{flex-wrap:wrap;overflow:visible}
+  .dock .focus .muted{font-size:.84rem;margin-top:6px}
+  .dock .acts{grid-template-columns:1fr;margin-top:14px}
+  #step .slot>.card{margin:0;border-top:3px solid var(--ink)}
+}
+@media (min-width:900px) and (max-height:820px){
+  #step .opt{min-height:0;padding:8px 12px;margin:6px 0;line-height:1.5}
+  #step .opt .sub{font-size:.8rem}
+  #step .slot>.card{padding:14px}
+  #step .q{margin-bottom:.3em}
+  .dock{padding:12px}
+  .dock .acts{margin-top:10px}
+  .dock .acts .btn{min-height:44px}
+}
+
+/* ---------- 回顧、跳過 ---------- */
+.recap{border:0;border-top:4px solid var(--ink);border-radius:0;background:#fff}
+.rclist{margin:.6em 0}
+.rcitem{display:flex;gap:.8em;padding:.35em 0;border-bottom:1px solid #E5E9ED;line-height:1.55}
+.rcage{flex:0 0 3.6em;font-weight:800;color:var(--ink)}
+.skipnote{margin:12px 0 0;padding:10px 14px;background:#E2E7EC;border-radius:8px;font-size:.9rem}
+.skipnote .rcitem{border-color:#CFD6DD}
+
+/* ---------- 紀錄卡、時間軸 ---------- */
+.tl{margin:0;padding:0;list-style:none}
+.tl li{display:grid;grid-template-columns:3.4rem 1fr;gap:8px;padding:9px 0;border-top:1px solid #E5E9ED}
+.tl li:first-child{border-top:none}
+.tl .a{font-weight:800;color:var(--ink)}
+.tl .st{color:var(--muted);font-size:.82rem}
+.tl .e{font-size:.93rem;margin:2px 0}
+.tl li.dblrow .a{color:var(--up)}
+.dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.45em}
+.dot.pos{background:#5B8BC2}.dot.flat{background:#B4BEC8}.dot.neg{background:#D99A2B}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:10px;font-size:.88rem}
+.stats span b{color:var(--muted);font-weight:600;margin-right:4px}
+.ref{background:#F5F7F9;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+.ref .rq{font-weight:700;font-size:.92rem}
+.ref .ra{white-space:pre-wrap;margin-top:2px}
+.ref .skip{color:var(--muted)}
+.fam{list-style:none;margin:0;padding:0}
+.fam li{border-top:1px solid #E5E9ED;padding:10px 0}
+.fam li:first-child{border-top:none}
+.fam .k{font-weight:700}
+.fam a{color:var(--ink);word-break:break-all}
+.tip,.ai{background:#F5F7F9;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:12px 0}
+.ai{white-space:pre-wrap}
+.ice{background:#FFF4DC;border:1px solid #EBD39A;border-radius:8px;padding:10px 14px;font-size:.95rem;margin:12px 0}
+.spark{width:100%;height:auto;margin:8px 0 2px;background:#F7F9FA;border:1px solid var(--line);border-radius:8px}
+.acct{margin-top:12px;font-size:.95rem}.acct b{color:var(--muted);font-weight:600}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #E5E9ED}
+.sw input{width:24px;height:24px;flex:none;accent-color:var(--ink)}
+.guide h3{margin-top:1em}
+
+/* ---------- 對話框 ---------- */
+.overlay{position:fixed;inset:0;background:rgba(22,33,44,.55);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:20}
+.sheet{background:#fff;border-radius:10px;max-width:640px;width:100%;padding:18px;margin:auto}
+.sheet ul{margin:.3em 0 .8em 1.1em;padding:0;font-size:.9rem}
+.sheet li{margin:.35em 0}
+.sheet a{word-break:break-all;color:var(--ink)}
+.sheet .srcn{font-weight:700}
+.icesheet{max-width:440px;margin-top:16vh;text-align:left;border-top:4px solid var(--ink)}
+.icesheet h2{margin:.2em 0 .1em}
+.iceq{font-size:1.08rem;font-weight:700;margin:8px 0 12px}
+
+@media print{
+  body{background:#fff}
+  .noprint,.topbar,.btn,.link,.dock{display:none!important}
+  .card{border:1px solid #bbb;break-inside:avoid-page}
+  #app{max-width:none;padding:0}
+  .tl li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script id="config">
+/* ===== 預設值：玩家可以在右上角 ☰ 的「設定」裡改 ===== */
+var CONFIG={
+  REFLECT_INPUT:true,   /* 反思題與「為什麼選它」的輸入框。false＝只顯示題目 */
+  ICEBREAK:true,        /* 遊戲中途隨機出現「跟旁邊的人聊一句」 */
+  AUTO:false,           /* 自動模式：每一年自動前進、自動做選擇 */
+  FAST:false,
+  SPEED:0,
+  MARKET:'random'       /* 'random' 隨機的市場；'history' 真實的台股年份 */
+};
+</script>
+
+<script id="engine">
+var CareerSim=(function(){
+'use strict';
+
+/* ---------- 平衡旋鈕（遊戲設計權重，不是統計） ---------- */
+var BAL={
+  negW:.85,          /* 一般事件裡「難關」的基礎權重倍率 */
+  pity:1.5,          /* 去年難關 ≥2 件時，今年好事的權重倍率 */
+  lowStatNeg:.05,    /* 精力低時難關加權（每少 1 點） */
+  lowStatPos:.03,    /* 精力或支持低時好事也加權，讓谷底有回升的機會 */
+  bearLife:1.7,      /* 空頭、崩跌年，生活難關的權重倍率：壞事會一起來 */
+  shockLife:1.3,     /* 年內有急跌的年份，生活難關的權重倍率 */
+  attCost:.03,       /* 每件「吃掉注意力」的事，隔年交易報酬少幾個百分點（好事也算） */
+  attCap:.12,
+  expo:[.9,1.6,2.4], /* 現股／融資／期貨選擇權：帳戶對行情的放大倍數 */
+  liqP:[0,.25,.4],    /* 崩跌或急跌年，被追繳或代沖銷的機率 */
+  wanPerPoint:10,    /* 現金緩衝 1 點約等於 10 萬 */
+  hireFloor:.2,
+  swing:1.5,         /* 起伏倍率：每件事對八個面向的影響放大 1.5 倍 */
+  regress:.35        /* 每一年各面向往中間回一格的機率（越低，起伏留得越久） */
+};
+
+/* ---------- 亂數（可帶種子，供驗收重現） ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function makeRng(seed){
+  var f=mulberry32(seed>>>0);
+  return {
+    next:f,
+    int:function(n){return Math.floor(f()*n);},
+    pick:function(a){return a[Math.floor(f()*a.length)];},
+    chance:function(p){return f()<p;},
+    gauss:function(){var u=1-f(),v=f();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);},
+    weighted:function(items,wf){
+      var tot=0,ws=items.map(function(i){var w=Math.max(0,wf(i));tot+=w;return w;});
+      if(tot<=0)return null;
+      var r=f()*tot;
+      for(var i=0;i<items.length;i++){r-=ws[i];if(r<0)return items[i];}
+      return items[items.length-1];
+    }
+  };
+}
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+/* 八個面向（生命之輪）：energy 健康、work 工作、cash 財務（現金緩衝）、love 感情、family 家庭、friends 朋友、hobby 興趣、meaning 意義感 */
+var STAT_KEYS=['energy','work','cash','love','family','friends','hobby','meaning'];
+/* 起伏放大：事件的增減乘上 swing（現金緩衝不放大，避免金額失真） */
+function fxApply(s,fx,raw){if(!fx)return;STAT_KEYS.forEach(function(k){if(fx[k]){var v=fx[k];if(!raw&&k!=='cash')v=(v>0?1:-1)*Math.round(Math.abs(v)*BAL.swing);s.stats[k]=clamp(s.stats[k]+v,0,10);}});}
+function supportOf(s){return (s.stats.love+s.stats.family+s.stats.friends)/3;}
+function pct(x){return Math.round(x*100);}
+function fmtR(r){var p=pct(r);return (p>0?'+':'')+p+'%';}
+function wan(x){return Math.max(0,Math.round(x));}
+
+/* ---------- 市場：每一年的行情（借《80億分之1》選「哪個世界」的做法） ---------- */
+var REG={
+  boom:{n:'大多頭',mu:.5,sd:.15,tone:'pos'},
+  bull:{n:'多頭',mu:.18,sd:.08,tone:'pos'},
+  flat:{n:'盤整',mu:.03,sd:.07,tone:'flat'},
+  bear:{n:'空頭',mu:-.2,sd:.07,tone:'neg'},
+  crash:{n:'崩跌',mu:-.42,sd:.08,tone:'neg'}
+};
+var TRANS={
+  boom:{boom:.12,bull:.38,flat:.25,bear:.2,crash:.05},
+  bull:{boom:.08,bull:.45,flat:.25,bear:.16,crash:.06},
+  flat:{boom:.06,bull:.36,flat:.3,bear:.21,crash:.07},
+  bear:{boom:.12,bull:.32,flat:.26,bear:.2,crash:.1},
+  crash:{boom:.45,bull:.25,flat:.15,bear:.15,crash:0}
+};
+/* 真實台股年份：只取定性分類（哪一種年），不是逐年報酬；遊戲裡的漲跌幅仍是模擬 */
+var HISTORY={
+  2000:['crash','網路泡沫破裂',0],2001:['flat','911 之後急跌，年底反彈',1],2002:['bear','',0],
+  2003:['bull','年初 SARS 急跌',1],2004:['flat','總統大選後急跌',1],2005:['flat','',0],
+  2006:['bull','',0],2007:['bull','下半年次貸風暴',1],2008:['crash','金融海嘯',0],
+  2009:['boom','海嘯後的反彈',0],2010:['bull','',0],2011:['bear','歐債危機',0],
+  2012:['flat','',0],2013:['bull','',0],2014:['bull','',0],
+  2015:['bear','8 月 24 日急跌',1],2016:['bull','',0],2017:['bull','',0],
+  2018:['bear','2 月 6 日選擇權事件、10 月急跌',1],2019:['bull','',0],2020:['bull','3 月疫情急跌後強彈',1],
+  2021:['bull','航運股熱潮',0],2022:['bear','',0],2023:['bull','',0],
+  2024:['bull','8 月 5 日大跌',1],2025:['bull','4 月關稅急跌',1],2026:['flat','上半年大漲，7 月去槓桿、11 月重挫',1]
+};
+var YEARS=18,START_AGE=23,END_AGE=40;   /* 2026-12-04 改成 23 到 40 歲：40 歲之後該做的決定大多做完了 */
+function makeMarket(rng,mode){
+  var m={mode:mode,startYear:null,years:[]},k=rng.weighted(['boom','bull','flat','bear'],function(x){return {boom:.1,bull:.45,flat:.3,bear:.15}[x];});
+  if(mode==='history')m.startYear=2000+rng.int(10);
+  for(var i=0;i<YEARS;i++){
+    var y={age:START_AGE+i};
+    var yr=m.startYear!=null?m.startYear+i:null,h=yr!=null?HISTORY[yr]:null;
+    if(h){
+      y.year=yr;y.k=h[0];y.note=h[1];y.shock=!!h[2];k=h[0];
+    }else if(yr!=null){
+      /* 2026 年之後沒有歷史了，接著用隨機的市場 */
+      var t0=TRANS[k];k=rng.weighted(Object.keys(t0),function(x){return t0[x];});
+      y.year=yr;y.k=k;y.shock=k!=='crash'&&rng.chance(.15);y.note=y.shock?'年內有一段很急的下跌':'';y.sim=true;
+    }else{
+      if(i>0){var t=TRANS[k];k=rng.weighted(Object.keys(t),function(x){return t[x];});}
+      y.k=k;y.shock=k!=='crash'&&rng.chance(.15);y.note=y.shock?'年內有一段很急的下跌':'';
+    }
+    var R=REG[y.k];y.rm=R.mu+R.sd*rng.gauss();
+    /* 行情的名字和大盤漲跌要對得上 */
+    var CL={boom:[.25,1],bull:[.05,.4],flat:[-.08,.08],bear:[-.4,-.05],crash:[-.7,-.25]}[y.k];y.rm=clamp(y.rm,CL[0],CL[1]);
+    m.years.push(y);
+  }
+  return m;
+}
+function down(y){return y&&(y.k==='bear'||y.k==='crash');}
+function up(y){return y&&(y.k==='bull'||y.k==='boom');}
+
+/* ---------- 起點背景（只用情境，不用統計；不碰性別、族群、身心狀況） ---------- */
+/* 每一項背景都會改變起點雷達（fx 加在四項狀態上，sk 加在交易功力上） */
+var FAMILY=[
+  {k:'stable',t:'家人希望你找一份穩定的工作，對「做股票」有點擔心，但很關心你。',fx:{family:2}},
+  {k:'earn',t:'家裡期待你畢業後早點有收入，幫忙分擔一些家計。',fx:{cash:-1,meaning:1,family:1}},
+  {k:'biz',t:'家裡做小生意，景氣好不好，你從小在飯桌上就感覺得到。',sk:.005},
+  {k:'stock',t:'家裡有人一直在玩股票，賺過，也賠過，過年時常聊。',sk:.005}
+];
+var MONEY=[
+  {k:'loan',t:'你有學貸，帳戶裡只有一點點錢。',acct:5,cash:3},
+  {k:'some',t:'家裡能支援一部分，你自己也存了一些。',acct:20,cash:5},
+  {k:'saved',t:'大學打工加上壓歲錢，你存下了一筆本金，代價是很少有空白的週末。',acct:40,cash:4,energy:-1}
+];
+/* house：一間兩房的價格（萬，遊戲設定，不是行情）；不在台北、新北的人，家人通常住得近 */
+var CITY=[
+  {n:'台北市',metro:true,hub:true,house:2000},{n:'新北市',metro:true,hub:true,house:1300},{n:'台中市',metro:true,hub:false,house:1100,fx:{family:1}},
+  {n:'高雄市',metro:true,hub:false,house:900,fx:{family:1}},{n:'新竹縣市',metro:true,hub:false,house:1200,fx:{family:1}},{n:'花蓮縣',metro:false,hub:false,house:600,fx:{family:1,friends:1}}
+];
+var MAJOR=[
+  {k:'fin',t:'財務金融相關科系',sk:.01},{k:'stem',t:'理工或資工相關科系',sk:.01,fx:{hobby:1}},
+  {k:'biz',t:'其他商管科系',sk:.005},{k:'hum',t:'人文或社會科學科系',fx:{meaning:1}}
+];
+var TRAIT=[
+  {k:'careful',t:'你謹慎，做決定前會想很久。',sk:.01},
+  {k:'explorer',t:'你好奇心重，常同時研究好幾件事。',fx:{hobby:2}},
+  {k:'duty',t:'你責任感重，別人託付的事很難放著不管。',fx:{family:1,friends:1,energy:-1}},
+  {k:'compete',t:'你好勝，輸了會很想馬上贏回來。',fx:{energy:1,work:1}}
+];
+function makeBackground(rng){return {family:rng.pick(FAMILY),money:rng.pick(MONEY),city:rng.pick(CITY),major:rng.pick(MAJOR),trait:rng.pick(TRAIT)};}
+
+/* ---------- 工作（p 為遊戲設計權重，不是統計） ---------- */
+var SETTINGS={
+  prop:{name:'券商自營部',title:'自營部交易員',fin:true,p:.35,save:12,pay:'底薪＋年終。部位用公司的錢，有停損額度；年終看部門和你自己的績效'},
+  fund:{name:'投信（從研究員做起）',title:'投信研究員',fin:true,p:.32,save:12,pay:'月薪＋年終。升基金經理人要看績效排名，落後大盤也算輸'},
+  sell:{name:'外資或券商的交易、業務部門',title:'交易／業務',fin:true,p:.3,save:12,pay:'底薪＋獎金，獎金跟著成交量起伏；景氣差時裁員多'},
+  quant:{name:'量化交易公司或小型交易室',title:'量化研究員',fin:true,p:.28,save:15,pay:'月薪＋分潤，分潤直接跟策略績效連動'},
+  broker:{name:'券商營業員',title:'營業員',fin:true,p:.62,save:6,pay:'底薪＋手續費獎金，行情熱就好做，行情差就難熬'},
+  day:{name:'一般公司（下班自己交易）',title:'上班族，下班自己交易',fin:false,p:.78,save:10,pay:'固定月薪，交易用自己存下來的錢'},
+  full:{name:'全職交易',title:'全職交易者',fin:false,p:1,save:0,self:true,pay:'沒有薪水，生活費從帳戶出'},
+  risk:{name:'風控或金融科技',title:'風控／金融科技工作者',fin:true,p:.45,save:10,pay:'固定月薪'},
+  media:{name:'財經內容或講課',title:'財經內容工作者',fin:false,p:.5,save:4,self:true,pay:'收入看流量和報名人數，起伏大'},
+  hh:{name:'金融業獵頭',title:'獵頭顧問',fin:false,p:.5,save:8,pay:'底薪＋成交獎金'},
+  gen:{name:'一般行政或業務工作',title:'行政／業務專員',fin:false,p:.82,save:8,pay:'固定月薪'},
+  retired:{name:'退休，離開市場',title:'退休',fin:false,p:1,save:0,self:true,pay:'沒有薪水，生活費從帳戶和存款出'},
+  temp:{name:'兼職或臨時工作',title:'兼職或臨時工作',fin:false,p:1,save:2,temp:true,pay:''}
+};
+var LEV=['現股','有開融資','做期貨、選擇權'];
+var FOCUS={mkt:'盤（研究與交易）',fam:'家人與伴侶',body:'身體',hobby:'興趣',learn:'學新東西'};
+
+function roleTitle(s){
+  var j=s.job;if(!j)return '還沒有固定工作';
+  if(j.setting==='fund')return s.fundRole==='pm'?'基金經理人':'投信研究員';
+  return SETTINGS[j.setting].title;
+}
+function statusText(s){
+  if(s.phase==='start')return '剛畢業（'+s.bg.city.n+'）';
+  var j=s.job,t;
+  if(!j)t='找工作中';
+  else if(j.temp)t='兼職或臨時工作（同時在找下一步）';
+  else t=roleTitle(s)+(j.setting==='full'||j.setting==='day'||j.setting==='fund'||j.setting==='retired'?'':'・'+SETTINGS[j.setting].name);
+  return t+(s.calm?'・自己不再交易':'・'+LEV[s.lev])+(s.debt?(s.debtPlan?'・分期還負債中':'・有一筆負債'):'')+(s.house?'・有房貸':'');
+}
+function statWords(s){
+  var e=s.stats;
+  function w(v,a){return v<=2?a[0]:v<=4?a[1]:v<=7?a[2]:a[3];}
+  return {
+    energy:w(e.energy,['很疲憊','偏累','還撐得住','精神不錯']),
+    cash:w(e.cash,['幾乎沒有存款','撐不了幾個月','撐得了半年左右','緩衝很夠']),
+    support:w(Math.round(supportOf(s)),['常覺得孤單','支持不太夠','有幾個人可以講','身邊有不少人']),
+    meaning:w(e.meaning,['很茫然','有點模糊','大致清楚','方向感很強'])
+  };
+}
+function dd(s){return s.peak>0?Math.max(0,1-s.acct/s.peak):0;}
+function acctText(s){
+  var d=dd(s);
+  return wan(s.acct)+' 萬'+(d>=.05?'（離高點 -'+pct(d)+'%）':'（在高點附近）');
+}
+
+/* ---------- 事件庫 ---------- */
+/* tone: pos 好事 / flat 平常 / neg 難關。ph：階段；st：限定工作；any：沒有固定工作也可能遇到；
+   life：生活事件（空頭、急跌年權重變高）；reg：限定行情；need：需要一筆錢（現金緩衝點數，不夠就從帳戶賣）；
+   att：吃掉注意力，隔年交易報酬變差（好事也會）；lev：限定槓桿以上 */
+var EVENTS=[];
+function E(id,tone,w,o){var e={id:id,tone:tone,w:w};for(var k in o)e[k]=o[k];EVENTS.push(e);}
+var U=['bull','boom'],D=['bear','crash'];
+
+/* 剛畢業 */
+E('st1','pos',1,{ph:['start'],text:'你在學校的模擬交易比賽拿到前幾名，開始覺得自己可能有天分。',fx:{meaning:1,work:1},tilt:1});
+E('st2','flat',1,{ph:['start'],text:'你開了第一個證券戶，第一筆下單時手抖了一下。'});
+E('st3','neg',1,{ph:['start'],text:'投了幾份金融業的履歷，一半沒有回音。',fx:{work:-1,meaning:-1}});
+E('st4','pos',1,{ph:['start'],text:'學長帶你去旁聽了一次券商的晨會，你抄了滿滿一頁不懂的詞。',fx:{friends:1,work:1}});
+E('st5','flat',1,{ph:['start'],text:'畢業典禮那天，同學聊的不是工作，是誰的帳戶賺最多。'});
+E('st6','pos',1,{ph:['start'],text:'畢業旅行玩得很瘋，回來後群組每天都在傳照片。',fx:{friends:2,hobby:1}});
+
+/* 行情與交易（每個人都有自己的帳戶） */
+E('m1','pos',1,{rep:3,ph:['work'],any:true,reg:U,when:function(s){return s.acct>=s.peak*.97&&s.acct>s.startAcct*1.2;},text:'帳戶創新高那天，你截了圖，沒有給任何人看。',fx:{meaning:1}});
+E('m2','neg',1,{ph:['work'],any:true,reg:U,text:'群組裡大家都在曬對帳單，你開始覺得自己賺得太少。',fx:{meaning:-1},tilt:1});
+E('m3','neg',1.2,{ph:['work'],any:true,reg:U,when:function(s){return s.lastR>.25;},text:'大賺之後，你把部位放大了一倍，覺得自己看懂這個市場了。',tilt:2});
+E('m4','neg',1,{rep:3,ph:['work'],any:true,reg:D,text:'連續好幾週，你每天收盤後都不太想說話。',fx:{energy:-1,love:-1,friends:-1}});
+E('m5','neg',1,{ph:['work'],any:true,reg:['crash'],text:'那天開盤五分鐘，你就知道這一年會很難過。',fx:{energy:-1}});
+E('m6','flat',1,{ph:['work'],any:true,text:function(s){return s.job&&s.job.setting==='quant'?'你重跑了一次回測，發現去年賺的錢，有一半可能是運氣。':'你翻了一遍去年的交易紀錄，發現賺的錢，有一半可能是運氣。';}});
+E('m7','pos',1,{ph:['work'],any:true,when:function(s){return s.tradeYears>=1;},text:'你的交易日誌寫滿了一年，回頭看，犯的錯大多是同一種。',fx:{meaning:1}});
+E('m8','neg',1,{ph:['work'],any:true,when:function(s){return s.lastR<-.15;},wf:function(s){return (s.bg.trait.k==='compete'?1.8:1)*(s.stats.meaning<=3?1.6:1);},text:'虧了之後，你想在月底前拗回來，單子越下越大。',tilt:2});
+E('m9','pos',1,{rep:3,ph:['work'],any:true,text:'你照規則停損了一筆，很痛，但你知道這是對的。',fx:{meaning:1}});
+E('m10','flat',1,{ph:['work'],any:true,when:function(s){return s.age>=26;},text:'AI 工具幫你把法說會和財報整理好，你省下不少時間，也開始擔心大家看到的都一樣。'});
+E('m11','neg',1,{ph:['work'],any:true,reg:U,wf:function(s){return s.stats.meaning<=3?1.6:1;},text:'你追了一檔大家都在講的題材股，買在那一週的最高點。',fx:{meaning:-1}});
+E('m12','neg',1,{ph:['work'],any:true,shock:true,text:'某天盤中急跌，新聞說是「去槓桿」。你那天沒有吃午餐。',fx:{energy:-1}});
+E('m13','neg',.9,{ph:['work'],any:true,reg:D,text:'半夜醒來，你第一件事是看美股期貨。',fx:{energy:-2}});
+E('m14','pos',.9,{ph:['work'],any:true,reg:D,when:function(s){return s.lev===0;},text:'身邊很多人被追繳，你因為沒開槓桿，還睡得著。',fx:{energy:1}});
+E('m15','flat',1,{rep:3,ph:['work'],any:true,text:'你把交易 app 從手機首頁移到了第三頁。'});
+
+/* 財務線：詐騙、意外開銷、意外之財 */
+E('sc1','neg',.12,{ph:['work'],any:true,life:true,once:true,wf:function(s){return (s.lastR<0?2:1)*(s.stats.friends<=3?1.6:1);},when:function(s){return s.acct>=20;},
+  text:'你被拉進一個「老師帶單」的投資群組，前幾檔都有漲。你匯了一筆錢進他們的平台，後來怎麼樣都提領不出來。',
+  fn:function(g){var s=g.s,t=Math.round(Math.min(80,s.acct*.35));s.acct-=t;s.peak=Math.max(s.acct,s.peak-t);s.flags.scam=t;addFlow(s,'被騙',t);s.extraText=' 你匯進去的 '+t+' 萬，一毛都拿不回來。';},fx:{meaning:-3,friends:-1}});
+E('sc2','neg',.8,{ph:['work'],any:true,life:true,once:true,text:'有人冒用券商名義傳訊息給你，網址和官網只差一個字母。你差一點就輸入了密碼。',fx:{energy:-1}});
+E('sc3','neg',.6,{flow:'借給朋友',ph:['work'],any:true,life:true,once:true,need:2,wf:function(s){return s.lastR>.25?1.6:1;},when:function(s){return s.age>=25;},text:'朋友說「下個月就還」，向你借了一筆錢。之後他的訊息越回越慢。',fx:{friends:-3}});
+E('sc4','neg',1,{ph:['work'],any:true,life:true,once:true,need:1,flow:'修車和醫藥費',text:'機車在路口被撞，人沒事，修車加上醫藥費要一筆錢。',fx:{energy:-1}});
+E('sc5','pos',.7,{ph:['work'],any:true,text:'雲端發票中了一張小獎，你笑了一整天。',fx:{cash:1}});
+E('sc6','neg',.8,{ph:['work'],any:true,reg:U,once:true,wf:function(s){return (s.lastR>.25?1.6:1)*(s.stats.friends<=3?1.6:1);},text:'朋友找你一起買一個「穩賺年息 12%」的海外商品。你多問了幾句，他就不太理你了。',fx:{friends:-1}});
+E('sc7','pos',.6,{ph:['work'],any:true,once:true,when:function(s){return s.age>=28;},text:'你整理保單時發現，有一份當年爸媽幫你保的儲蓄險到期了。',fx:{cash:2,family:1}});
+
+/* 興趣線：會花錢，也會帶來朋友 */
+E('h1','pos',.6,{flow:'興趣花費',ph:['work'],any:true,once:true,need:2,when:function(s){return s.age>=24&&!s.flags.hobbyName;},text:function(s){s.flags.hobbyName='公路車';return '你迷上了公路車。一台車比你一個月的薪水還貴，週末都在山上。';},fx:{hobby:4,energy:1}});
+E('h2','pos',.6,{flow:'興趣花費',ph:['work'],any:true,once:true,need:2,when:function(s){return s.age>=24&&!s.flags.hobbyName;},text:function(s){s.flags.hobbyName='潛水';return '你考了潛水證照，之後每年都想往海邊跑。';},fx:{hobby:4,energy:1}});
+E('h3','pos',.6,{flow:'興趣花費',ph:['work'],any:true,once:true,need:1,when:function(s){return s.age>=24&&!s.flags.hobbyName;},text:function(s){s.flags.hobbyName='攝影';return '你買了第一顆好鏡頭，下班後開始到處拍照。';},fx:{hobby:3}});
+E('h4','neg',1,{flow:'興趣花費',ph:['work'],any:true,need:1,excl:['h1','h2','h3'],wf:function(s){return s.stats.hobby>=6?1.8:1;},when:function(s){return !!s.flags.hobbyName;},text:function(s){return s.flags.hobbyName+'的器材清單又長了一行。你算了一下，今年花在這上面的錢，比帳戶賺的還多。';},fx:{hobby:1}});
+E('h5','pos',1,{ph:['work'],any:true,when:function(s){return !!s.flags.hobbyName;},text:function(s){return '你在'+s.flags.hobbyName+'認識了一群人，他們不知道你是做什麼的，也不在乎。';},fx:{friends:2,hobby:1}});
+E('h6','neg',1,{ph:['work'],any:true,when:function(s){return !!s.flags.hobbyName&&s.focus==='mkt';},text:function(s){return '你已經好幾個月沒碰'+s.flags.hobbyName+'了，裝備在角落積灰。';},fx:{hobby:-3}});
+E('h7','pos',.8,{ph:['work'],any:true,when:function(s){return !!s.flags.hobbyName&&s.stats.hobby>=6;},text:function(s){return '你完成了一個'+s.flags.hobbyName+'的大目標，那天你一次也沒有想到盤。';},fx:{hobby:2,meaning:2,energy:1}});
+E('h8','pos',1,{ph:['work'],any:true,when:function(s){return s.age>=30&&!s.flags.run;},text:'你開始跑步，第一次跑完 10 公里，腿痠了三天。',fx:{energy:2,hobby:1},fn:function(g){g.s.flags.run=true;}});
+
+/* 朋友線 */
+E('fr1','pos',1,{ph:['work'],any:true,text:'老同學約吃飯，整晚沒有人聊股票。',fx:{friends:2}});
+E('fr2','pos',.9,{ph:['work'],any:true,when:function(s){return s.age>=26&&s.age<=36;},text:'好朋友結婚，找你當伴郎（伴娘）。你包了紅包，也喝多了。',fx:{friends:2}});
+E('fr3','neg',.8,{ph:['work'],any:true,once:true,when:function(s){return s.age>=29;},text:'最好的朋友決定移民，你們在機場抱了很久。',fx:{friends:-3}});
+E('fr4','neg',1,{ph:['work'],any:true,when:function(s){return s.age>=27;},text:'你發現手機裡最常聊天的群組，全部都在講股票。',fx:{friends:-1}});
+E('fr5','pos',.8,{ph:['work'],any:true,wf:function(s){return s.flags.divorced?1.6:1;},when:function(s){return s.stats.friends<=4;},text:'一個很久沒聯絡的朋友傳來訊息：「最近好嗎？」你回了很長一段。',fx:{friends:2}});
+E('fr6','pos',1,{ph:['work'],any:true,once:true,when:function(s){return s.age>=26;},text:'你找到一位能說真話的前輩，每個月約一次，他總是先問你睡得好不好。',fx:{friends:2,meaning:1},fn:function(g){g.s.flags.mentor=true;}});
+
+/* 健康線 */
+E('he1','neg',.9,{ph:['work'],any:true,life:true,wf:function(s){return s.flags.divorced?1.5:1;},when:function(s){return s.age>=28;},text:'健檢報告出現幾個紅字，醫生要你半年後回診、少熬夜。',fx:{energy:-2}});
+E('he2','neg',1,{ph:['work'],any:true,life:true,reg:D,wf:function(s){return s.flags.divorced?1.5:1;},text:'你連續失眠了好幾個禮拜，白天看盤時手會發抖。',fx:{energy:-3}});
+E('he3','neg',.9,{ph:['work'],any:true,when:function(s){return s.age>=27;},text:'肩頸痛到抬不起手，你開始每週去復健。',fx:{energy:-2}});
+E('he4','neg',.35,{flow:'醫療費',ph:['work'],any:true,life:true,once:true,need:3,att:2,when:function(s){return s.age>=32;},text:'你住院開了一次刀，在病床上第一次覺得，盤真的沒那麼重要。',fx:{energy:-4,meaning:1}});
+E('he5','pos',.9,{ph:['work'],any:true,excl:['he4','he2'],text:'你固定了每週運動，一開始只是想睡得好一點。',fx:{energy:2}});
+
+/* 感情線 */
+E('lv1','pos',2.2,{ph:['work'],any:true,when:function(s){return !s.partner&&!s.married&&(!s.flags.divorced||s.age-s.divorcedAge>=3)&&s.age>=24&&s.age<=55&&(s.seen.lv1||0)<3;},rep:3,text:'你遇到一個聊得來的人，開始交往。',fx:{love:3},fn:function(g){g.s.partner=true;g.s.partnerAge=g.s.age;g.s.marryAsked=0;g.s.marryAskN=0;g.s.flags.cohabit=false;}});
+E('lv2','neg',.9,{ph:['work'],any:true,when:function(s){return !s.partner&&s.age>=24;},text:'有人在你最忙的那一季約你看電影，你回了「下次」，就沒有下次了。',fx:{love:-1}});
+E('lv3','neg',1.3,{ph:['work'],any:true,life:true,att:1,excl:['lv8','lv9','lv5','lv7','lv4','lv1'],wf:function(s){return s.debt?1.5:1;},when:function(s){return s.partner&&!s.married&&s.age-s.partnerAge>=1&&s.stats.love<=4;},text:'交往幾年的人說：「你的心思都在盤上。」你們分手了。',fx:{love:-4,meaning:-1},fn:function(g){g.s.partner=false;g.s.flags.cohabit=false;}});
+E('lv4','pos',2.4,{flow:'婚禮',ph:['work'],any:true,need:2,att:1,when:function(s){return false&&s.partner&&!s.married&&s.age-s.partnerAge>=1&&s.age>=26&&s.age<=50&&s.stats.love>=(s.flags.divorced?6:4)&&(s.seen.lv4||0)<2;},text:function(s){return s.flags.divorced?'你再婚了。這一次的婚禮很小，你們只請了最親的人。':'你們結婚了。籌備婚禮那幾個月，你很少好好看盤。';},fx:{love:2,family:2},fn:function(g){g.s.married=true;g.s.marriedAge=g.s.age;}});
+E('lv5','neg',1,{ph:['work'],any:true,life:true,att:1,wf:function(s){var w=s.debt?2.2:1;if((!s.job||s.job.setting==='full')&&down(s.mkt))w*=2;return w;},when:function(s){return s.partner;},text:'你和伴侶為了錢吵了一次很大的架，兩個人都說了重話。',fx:{love:-3}});
+E('lv6','neg',.9,{ph:['work'],any:true,life:true,att:1,when:function(s){return s.married;},text:'你和伴侶冷戰了好幾個月，家裡安靜得只剩電視的聲音。',fx:{love:-3,family:-1}});
+E('lv7','pos',1,{ph:['work'],any:true,when:function(s){return s.married;},text:'你和伴侶坐下來，一起把家裡能承受的最大虧損寫在紙上。',fx:{love:2,meaning:1},fn:function(g){g.s.flags.jointPlan=true;}});
+E('lv8','pos',.9,{ph:['work'],any:true,when:function(s){return s.partner&&s.lastR<-.1;},text:'帳戶很難看的那個月，伴侶說：「先吃飯，明天再看。」',fx:{love:3}});
+E('lv9','pos',.9,{ph:['work'],any:true,need:1,when:function(s){return s.partner;},text:'你們請了一週假去旅行。回來那天，你發現自己一整週都沒打開看盤軟體。',fx:{love:2,energy:1}});
+E('lv10','neg',.7,{ph:['work'],any:true,life:true,once:true,att:2,excl:['lv7','lv8','lv9','lv5','fm2'],when:function(s){return s.married&&(s.flags.separated||s.stats.love<=2||(s.debt&&s.stats.love<=4));},wf:function(s){return s.flags.separated?3:1;},
+  text:'你們離婚了。分財產的時候，你的帳戶被攤開來，從頭算了一次。',fx:{love:-3,family:-2,meaning:-2},
+  fn:function(g){var s=g.s,t=Math.round(s.acct*.5);s.acct-=t;s.peak=Math.max(s.acct,s.peak-t);addFlow(s,'離婚分出',t);s.extraText=' 帳戶分出去 '+t+' 萬。';divorce(g);}});
+E('lv11','neg',1,{ph:['work'],any:true,life:true,need:1,wf:function(s){return (!s.job||s.job.setting==='full')&&down(s.mkt)?2:1;},when:function(s){return s.married;},text:'伴侶的公司減班，家裡的收入少了一截。',fx:{love:-1}});
+
+/* 家人線 */
+E('fm1','neg',1,{flow:'醫療費',ph:['work'],any:true,life:true,need:2,att:1,when:function(s){return s.age>=25;},text:'爸媽其中一人住院，有幾個自費項目要先付。',fx:{energy:-1}});
+E('fm2','pos',2.2,{ph:['work'],any:true,once:true,need:1,att:2,when:function(s){return s.married&&s.age-s.marriedAge>=1&&s.age>=28&&s.age<=43;},text:'小孩出生了。你第一次覺得，帳戶的數字沒那麼重要。',fx:{family:3,meaning:2,energy:-2},fn:function(g){g.s.kid=true;g.s.kidAge=g.s.age;}});
+E('fm3','neg',1,{ph:['work'],any:true,wf:function(s){return s.stats.energy<=3?1.5:1;},when:function(s){return s.kid&&s.custody!=='other'&&s.age-s.kidAge<12;},text:'小孩半夜發燒，你隔天開盤前只睡了三小時。',fx:{energy:-2}});
+E('fm4','neg',.7,{ph:['work'],any:true,life:true,rep:2,when:function(s){return (s.age>=30&&s.age<=42&&s.careDone<1)||(s.age>=48&&s.age<=58&&s.careDone<2);},text:'家裡有長輩需要人照顧，家人們開了一次很長的會，誰負責什麼還沒有結論。',fx:{energy:-1},att:1,fn:function(g){g.s.needs.push('care');}});
+E('fm5','neg',.7,{ph:['work'],any:true,life:true,once:true,att:2,excl:['fm11','l8'],when:function(s){return s.age>=31;},text:'家裡一位長輩過世了。辦完後事，你有好一陣子不太想看盤。',fx:{family:-2,meaning:-1,energy:-1}});
+E('fm6','neg',.45,{flow:'借給家人',ph:['work'],any:true,life:true,once:true,need:3,when:function(s){return s.age>=27;},text:function(s){return (s.flags.sib||(s.flags.sib=['弟弟','妹妹','哥哥','姊姊'][Math.floor((s.age*7)%4)]))+'創業缺一筆錢，家裡開口了。你拿了一筆錢出去，不確定還會不會回來。';}});
+E('fm7','neg',1,{ph:['work'],any:true,when:function(s){return !s.partner&&s.age>=29;},text:'過年回家，每個親戚都問你什麼時候結婚。',fx:{family:-1,love:-1}});
+E('fm8','neg',1,{ph:['work'],any:true,wf:function(s){return s.kid&&s.job&&s.job.setting==='full'&&down(s.mkt)?1.5:1;},when:function(s){return s.lastR<-.2;},text:'爸媽聽說股市大跌，打來第一句話是：「你是不是又賠錢了？」',fx:{family:-2}});
+E('fm9','pos',1,{ph:['work'],any:true,when:function(s){return s.kid&&s.custody!=='other'&&s.age-s.kidAge<12;},text:'爸媽說週末可以幫忙帶小孩，你終於睡了一個完整的覺。',fx:{family:2,energy:2}});
+E('fm10','neg',.9,{ph:['work'],any:true,need:2,when:function(s){return s.kid&&s.custody!=='other'&&s.age-s.kidAge>=4&&s.age-s.kidAge<16;},text:'小孩要上的才藝班和安親班，一年加起來是一筆不小的數字。'});
+E('fm11','pos',.9,{rep:3,ph:['work'],any:true,text:'你陪爸媽吃了一頓很長的晚餐，他們講了很多你小時候的事。',fx:{family:2}});
+E('f1','flat',1,{ph:['work'],any:true,once:true,when:function(s){return s.bg.family.k==='stable'&&s.age<=32;},text:'過年時，親戚家的小孩考上公職，被聊了很久。你笑著點頭。',fx:{family:-1}});
+E('f2','neg',1,{flow:'幫家裡',ph:['work'],any:true,once:true,life:true,need:1,when:function(s){return s.bg.family.k==='earn'&&s.age<=34;},text:'家裡提起家計時語氣很輕，但你聽得很清楚。'});
+E('f3','neg',1,{flow:'幫家裡',ph:['work'],any:true,once:true,life:true,reg:D,when:function(s){return s.bg.family.k==='biz';},text:'景氣一差，家裡的生意先感覺到。爸媽問你能不能先幫忙一點。',need:2});
+E('f4','flat',1,{ph:['work'],any:true,once:true,when:function(s){return s.bg.family.k==='stock';},text:'家人傳來一張他的對帳單截圖，問你「這檔要不要停損」。'});
+E('c1','flat',1,{ph:['work'],any:true,once:true,when:function(s){return !s.bg.city.hub&&s.age<=30;},text:'你看了一下職缺，金融業的交易職大多在台北。要不要搬，成了一個得認真算的問題。',fx:{meaning:-1}});
+E('l3','neg',1,{ph:['work'],any:true,life:true,when:function(s){return s.age>=24&&!s.house;},text:'租約到期，房東調漲了房租，你花了好幾個週末找新住處。',fx:{energy:-1,cash:-1}});
+E('l7','flat',1,{rep:3,ph:['work'],any:true,text:'年節聚會，親戚問你「最近有什麼明牌」，你笑著說沒有。'});
+E('l8','pos',.8,{ph:['work'],any:true,reg:U,need:1,text:'你帶家人出國一趟，第一次沒有帶筆電。',fx:{energy:2,family:2}});
+E('l15','flat',1,{ph:['work'],any:true,wf:function(s){return s.lastR>.25?1.6:1;},text:'朋友問你能不能借他一筆錢「周轉一下」，你說要想想。'});
+E('l20','flat',.8,{ph:['work'],any:true,when:function(s){return s.age>=28;},text:'你第一次認真算了一下：不靠交易，家裡的生活費能撐幾個月。'});
+
+/* 負債 */
+E('db1','neg',1.3,{ph:['work'],any:true,when:function(s){return s.debt;},text:'每個月的還款日，你提前三天開始緊張。',fx:{energy:-1,cash:-1}});
+E('db2','flat',1,{ph:['work'],any:true,once:true,when:function(s){return s.debt;},text:'你打電話問銀行能不能協商分期，對方請你準備一大疊資料。'});
+
+/* 自營 */
+E('p1','pos',1.2,{ph:['work'],st:['prop'],reg:U,text:'年終獎金入帳，是你月薪的好幾倍。',fx:{cash:2,work:1}});
+E('p2','neg',1,{ph:['work'],st:['prop'],reg:D,text:'部門今年虧損，年終幾乎是零。',fx:{work:-2}});
+E('p3','neg',1,{ph:['work'],st:['prop'],text:'你的部位碰到停損額度，主管要你先砍一半，再來談。',fx:{work:-2,energy:-1}});
+E('p4','neg',.8,{ph:['work'],st:['prop'],reg:D,text:'主管被撤換，新主管要重新審每個人的額度。',fx:{work:-1}});
+E('p5','flat',1,{ph:['work'],st:['prop'],text:'每天早上八點的晨會，你用三分鐘講完自己的部位。'});
+E('p6','pos',1,{ph:['work'],st:['prop'],text:'你負責的策略連續兩季賺錢，額度被調高了。',fx:{work:3}});
+E('p7','neg',1,{ph:['work'],st:['prop','sell','fund'],text:'季底前，主管說「這一季的數字很重要」。你知道他背後也有一張 KPI 表。',fx:{energy:-1}});
+/* 投信 */
+E('fd1','pos',1,{ph:['work'],st:['fund'],when:function(s){return s.fundRole!=='pm';},text:'你推薦的個股被經理人採用，那一季貢獻排第一。',fx:{work:2}});
+E('fd2','flat',1,{ph:['work'],st:['fund'],text:'每週投資會議，你的報告被問了二十個問題。'});
+E('fd3','flat',.7,{ph:['work'],st:['fund'],once:true,text:'新聞在報基金經理人用人頭戶跟單被解職。那週合規部門要大家把所有帳戶重新申報一次。'});
+E('fd4','neg',1,{ph:['work'],st:['fund'],reg:D,when:function(s){return s.fundRole==='pm';},text:'贖回潮那幾天，你得賣掉自己還看好的股票。',fx:{work:-1,meaning:-1}});
+E('fd5','neg',.6,{ph:['work'],st:['fund'],once:true,when:function(s){return s.fundRole==='pm';},text:'有人私下約你吃飯，暗示可以「互相照顧」一下。你回家想了很久，最後沒有回他。',fx:{energy:-1}});
+/* 外資、券商交易與業務 */
+E('sl1','pos',1.2,{ph:['work'],st:['sell'],reg:U,text:'成交量很大，這一年的獎金很好看。',fx:{cash:2,work:1}});
+E('sl2','neg',1,{ph:['work'],st:['sell'],reg:D,text:'裁員名單的傳聞在辦公室流傳，你每天看主管的臉色。',fx:{energy:-1,work:-1}});
+E('sl3','flat',1,{ph:['work'],st:['sell'],text:'你每天比客戶早一小時起床，先看完歐美市場。'});
+E('sl4','neg',.8,{ph:['work'],st:['sell'],text:'客戶的大單你打錯了一個數字，花了一整天補救。',fx:{work:-2}});
+/* 量化 */
+E('q1','neg',1,{ph:['work'],st:['quant'],att:1,text:'你最賺的策略突然失效了三個月，你不知道它是暫時的，還是已經死了。',fx:{work:-2,meaning:-1}});
+E('q2','pos',1,{ph:['work'],st:['quant'],text:'你加了一個新的指標，拿沒用過的資料測，結果變好了。你不太敢高興。',fx:{work:2}});
+E('q3','flat',1,{ph:['work'],st:['quant'],text:'回測和實盤對不起來，你花了一整週對帳。'});
+E('q4','pos',1.1,{ph:['work'],st:['quant'],reg:U,text:'分潤入帳了。',fx:{cash:2,work:1}});
+E('q5','neg',.8,{ph:['work'],st:['quant'],text:'交易室的合夥人意見分歧，有人想拆夥。',fx:{work:-2,friends:-1}});
+E('q6','flat',1,{ph:['work'],st:['quant'],when:function(s){return s.age>=26;},text:'AI 幫你寫完一大段程式，你花了更久的時間檢查它對不對。'});
+/* 營業員 */
+E('b1','pos',1.2,{ph:['work'],st:['broker'],reg:U,text:'開戶數暴增，手續費獎金很好。',fx:{cash:2,work:1}});
+E('b2','neg',1,{ph:['work'],st:['broker'],reg:D,text:'客戶虧錢後打來罵你，說是你叫他買的。',fx:{work:-2,energy:-1}});
+E('b3','neg',1.3,{ph:['work'],st:['broker'],reg:['crash'],text:'那一整天，你都在打電話通知客戶補繳保證金。',fx:{energy:-2}});
+E('b4','flat',1,{ph:['work'],st:['broker'],text:'業績目標又調高了。'});
+/* 上班族兼做 */
+E('d1','neg',1,{ph:['work'],st:['day'],text:'開會時你偷看盤，被主管看到了。',fx:{work:-2}});
+E('d2','flat',1,{ph:['work'],st:['day'],text:'午休十分鐘看一下盤，已經成了習慣。'});
+E('d3','pos',1,{ph:['work'],st:['day'],text:'本業升遷了。你突然沒空看盤，帳戶反而沒那麼亂。',fx:{work:3,cash:1}});
+E('d4','neg',.9,{ph:['work'],st:['day'],reg:D,text:'公司今年不調薪，你更想靠交易多賺一點。',tilt:1,fx:{work:-1}});
+/* 全職 */
+E('u1','neg',1,{ph:['work'],st:['full'],text:'你一個人在家看盤，一整天講不到十句話。',fx:{friends:-2}});
+E('u2','pos',1,{ph:['work'],st:['full'],text:'你訂了固定作息，收盤後一定出門運動。',fx:{energy:2}});
+E('u3','neg',1,{ph:['work'],st:['full'],text:'有人問你「在哪裡上班」，你不知道該怎麼回答。',fx:{work:-1,meaning:-1}});
+E('u4','neg',1,{ph:['work'],st:['full'],reg:D,text:'你算了一下，照這樣下去，帳戶撐不過兩年的生活費。',fx:{energy:-1}});
+E('u5','pos',1.1,{ph:['work'],st:['full'],reg:U,text:'這一年的獲利，超過你以前上班的年薪。',fx:{work:2,meaning:1}});
+E('u6','flat',1,{ph:['work'],st:['full'],text:'你加入了一個交易者的讀書會，大家輪流講自己最慘的一筆。',fx:{friends:2}});
+/* 離開市場之後：不是出局，是另一種人生 */
+E('x1','pos',1,{ph:['work'],st:['risk'],text:'你現在負責看別人的部位，以前自己犯過的錯，你一眼就看得出來。',fx:{work:2}});
+E('x2','flat',1,{ph:['work'],st:['risk'],text:'下班就是下班。你有點不習慣。',fx:{energy:1}});
+E('x3','pos',1,{ph:['work'],st:['media'],text:'你寫的一篇「我最慘的一年」被很多人轉，有人來信說那篇文章讓他停下來。',fx:{meaning:3,work:1}});
+E('x4','neg',1,{ph:['work'],st:['media'],text:'有人在留言說你只是事後諸葛。',fx:{meaning:-1}});
+E('x5','neg',1,{ph:['work'],st:['media'],reg:D,text:'行情一冷，報名人數掉了一半。',fx:{cash:-1,work:-1}});
+E('x6','pos',1,{ph:['work'],st:['hh'],text:'你幫一位被裁的交易員找到新工作，他說你是唯一聽得懂他在講什麼的人。',fx:{meaning:2,work:1}});
+E('x7','flat',1,{ph:['work'],st:['hh','gen'],text:'你偶爾還是會打開看盤軟體，看一眼就關掉。'});
+E('x8','pos',1,{ph:['work'],st:['gen'],text:'專案順利收尾，主管在群組裡點名謝謝你。',fx:{work:2}});
+/* 一般工作狀態 */
+E('w1','neg',1,{ph:['work'],when:function(s){return s.stats.energy<=3;},wf:function(s){return 1+(4-s.stats.energy)*.4;},text:'下班後你什麼都不想聽、也不想說，朋友的訊息拖了好幾天才回。',fx:{friends:-2}});
+E('w2','neg',1.2,{ph:['work'],any:true,when:function(s){return s.stats.energy<=1;},wf:function(){return 6;},text:'你請了一段假，第一週幾乎都在睡覺。',fx:{energy:4,cash:-1,work:-1}});
+E('w3','neg',1.2,{ph:['work'],any:true,when:function(s){return s.stats.cash<=1;},wf:function(){return 4;},text:'月底前，你把訂閱都停了，也推掉了朋友的聚餐。',fx:{friends:-1,hobby:-2}});
+E('w4','pos',1,{ph:['work'],when:function(s){return s.workYears>=1;},text:'你被找回學校分享，課後有學生來問：「交易員到底每天在做什麼？」',fx:{meaning:2}});
+E('w6','neg',1.2,{ph:['work'],when:function(s){return s.stats.meaning<=2;},text:'你開始認真想，自己還要不要待在現在這條路上。',fn:function(g){g.s.needs.push('career');}});
+E('w5','flat',1,{ph:['work'],any:true,when:function(s){return s.age>=32;},text:'同一年進場的朋友，有人還在市場裡，有人早就離開了，你們還是會約吃飯。',fx:{friends:1}});
+
+/* 人生意外（Sonnet 提案，主對話核對後收錄 2026-12-04） */
+E('z1','neg',.5,{flow:'被倒會',ph:['work'],any:true,life:true,once:true,need:3,att:1,excl:['sc3'],when:function(s){return s.age>=27&&s.stats.friends>=3;},text:'你跟了朋友介紹的一個會，會頭突然說周轉不過來，之後電話都沒接。還沒領的會款，只能自己認了。',fx:{friends:-1}});
+E('z2','neg',.8,{flow:'修房子',ph:['work'],any:true,life:true,need:2,excl:['z15'],when:function(s){return s.house;},text:'下大雨那晚，天花板開始滴水。師傅上來看，說是頂樓防水層老了，整面要重做，外加牆壁壁癌處理。',fx:{energy:-1}});
+E('z3','neg',.5,{ph:['work'],any:true,life:true,once:true,need:2,excl:['he3','he4','sc4'],when:function(s){return s.age>=28&&(s.seen.he3||s.seen.he4||s.seen.sc4);},text:'之前那筆醫療費，你申請了理賠，保險公司回信說不在給付範圍。你把保單條款翻了兩遍，才看到那行小字。',fx:{meaning:-1}});
+E('z4','neg',.5,{once:true,flow:'車禍和解',ph:['work'],any:true,life:true,need:3,att:1,excl:['sc4','z3'],when:function(s){return s.age>=26;},text:'你轉彎時沒看清楚，擦撞了一台車。對方沒受傷，但修車費和和解金談了好幾輪，你每天都在算那個數字。',fx:{energy:-1,meaning:-1}});
+E('z5','neg',.4,{ph:['work'],life:true,once:true,need:2,st:['broker','sell','day','quant','gen','hh'],reg:D,text:'公司宣布結束營業，最後兩個月的薪水掛在帳上。你一邊去勞工局調解，一邊把履歷更新。',fx:{work:-3,cash:-1,meaning:-1},fn:function(g){g.s.job=null;g.s.flags.owedWage=true;}});
+E('z15','neg',.6,{ph:['work'],any:true,life:true,need:1,excl:['z2'],when:function(s){return s.house;},text:'銀行來信，房貸利率調升。你按計算機算了三次，每個月多出來的數字不大，但它每一年都在。',fx:{cash:-1}});
+E('z6','pos',.5,{ph:['work'],any:true,once:true,excl:['fm5'],when:function(s){return s.seen.fm5&&s.age>=32;},text:'長輩過世後的手續辦了快一年，你分到一筆不算多的錢，還有一箱老相簿。',fx:{cash:2,family:1}});
+E('z7','pos',.3,{ph:['work'],any:true,once:true,when:function(s){return s.age>=24;},text:'你隨手買的運動彩券中了。金額不大不小，剛好夠把那張還沒繳清的信用卡帳單處理掉。',fx:{cash:3}});
+E('z8','pos',.7,{ph:['work'],any:true,wf:function(s){return 1+(s.stats.friends-5)*.1;},when:function(s){return s.workYears>=1&&s.stats.friends>=5&&s.needs.indexOf('career')<0&&s.age<=38;},text:'以前一起上課的同學轉到新公司，私訊你：「我們這邊缺人，要不要來聊聊？」你聊了，不一定會去，但手上多了一個選項。',fx:{work:2,meaning:1},fn:function(g){g.s.needs.push('career');}});
+E('z9','neg',.7,{once:true,flow:'幫家裡',ph:['work'],any:true,life:true,need:2,excl:['f3','fm6'],when:function(s){return s.age>=30;},text:'爸媽退休後，每個月的收入少了一截。他們沒有開口，是你自己在年節時看到他們把水電費單收起來。',fx:{family:-1}});
+E('z10','pos',.7,{ph:['work'],any:true,excl:['fm8'],when:function(s){return s.age>=26&&s.lastR>=.1;},text:'家族聚會，爸爸第一次主動跟親戚說：「他是做投資的。」語氣裡有一點驕傲，你不知道該怎麼接。',fx:{family:2,meaning:1}});
+E('z11','flat',.6,{ph:['work'],any:true,once:true,need:3,excl:['lv11','lv5','lv6'],when:function(s){return s.married&&!s.kid&&s.age>=28&&s.age<=37;},text:'伴侶說想辭掉工作去念兩年的書。你們算了好幾晚的帳，最後你說：「我撐得住。」',fx:{love:1,meaning:1},fn:function(g){g.s.flags.partnerStudy=g.s.age;}});
+E('z12','neg',.5,{flow:'幫家裡',ph:['work'],any:true,life:true,need:2,excl:['lv11','lv5','lv6','fm6','z11'],when:function(s){return s.married;},text:'伴侶的爸媽開的店週轉不過來，伴侶沒有開口，眼眶先紅了。你們沒吵架，只是那晚都沒睡好。',fx:{love:-1,family:-1}});
+E('z14','neg',.6,{ph:['work'],any:true,once:true,when:function(s){return s.flags.pet&&s.age-s.flags.pet>=5;},text:function(s){return '養了 '+(s.age-s.flags.pet)+' 年的貓走了。你請了半天假，把牠的碗洗乾淨收起來，隔天照常上班，卻一直想不起來自己在做什麼。';},fx:{family:-1,meaning:-1}});
+E('z16','neg',.7,{once:true,ph:['work'],any:true,life:true,excl:['he4'],when:function(s){return s.age>=26;},text:'半夜突然痛到站不起來，叫了救護車。急診一晚、做了一堆檢查，醫生說暫時沒事，但要你這陣子別再熬夜。',fx:{energy:-2}});
+E('z17','pos',.8,{ph:['work'],any:true,once:true,excl:['he1'],when:function(s){return s.seen.he1&&s.stats.energy>=4;},text:'半年前健檢那幾個紅字，這次回診只剩一項。醫生說：「繼續保持，作息再固定一點。」',fx:{energy:1,meaning:1}});
+E('z18','flat',.7,{ph:['work'],any:true,excl:['fr3'],when:function(s){return s.age>=27&&s.stats.friends>=4;},text:function(s){return '朋友和另一半吵翻，拖著行李敲你的門，在你家沙發睡了兩週。'+(s.partner?'伴侶沒有說什麼，但你知道那兩週不太好過。':'你們晚上喝著酒，聊了很久沒聊過的事。');},fx:{friends:2,energy:-1}});
+E('z19','neg',.5,{flow:'興趣花費',ph:['work'],any:true,life:true,once:true,need:1,when:function(s){return !!s.flags.hobbyName;},text:function(s){return '你放在車上的'+s.flags.hobbyName+'裝備被人砸窗拿走。報案、做筆錄、重新買，花的時間比錢還多。';},fx:{hobby:-1}});
+E('z20','neg',.6,{once:true,ph:['work'],any:true,excl:['he5','h8'],when:function(s){return s.flags.run&&s.stats.energy>=3;},text:'跑步時踩到路面凹洞，腳踝扭了。你打著石膏上班，整個月都沒辦法出門跑。',fx:{energy:-2,hobby:-2}});
+E('z13','pos',.6,{ph:['work'],any:true,once:true,need:1,when:function(s){return !s.flags.pet&&s.age>=24&&s.age<=34;},text:function(s){return (s.partner?'你和伴侶':'你和朋友')+'在收容所帶回一隻貓。第一個晚上牠躲在沙發底下，你趴在地上陪了牠一個小時。';},fx:{hobby:1,family:1},fn:function(g){g.s.flags.pet=g.s.age;}});
+/* 中年到 60 歲：家人、身體、工作、退休前的行情 */
+E('ml1','neg',.6,{ph:['work'],any:true,life:true,once:true,att:2,big:true,excl:['fm5','fm11'],when:function(s){return s.age>=45&&s.seen.fm5;},text:'另一位長輩也走了。這一次你沒有哭，只是很長一段時間不太想說話。',fx:{family:-2,meaning:-2,energy:-1}});
+E('ml2','neg',.9,{ph:['work'],any:true,life:true,once:true,need:3,flow:'學費',when:function(s){return s.kid&&s.custody!=='other'&&s.kidAge&&s.age-s.kidAge>=18&&s.age-s.kidAge<=19;},text:'小孩考上大學了。註冊單上的數字，加上要搬出去住的房租，你算了好幾遍。',fx:{family:2,meaning:1}});
+E('ml3','flat',.9,{ph:['work'],any:true,once:true,when:function(s){return s.kid&&s.kidAge&&s.age-s.kidAge>=19&&s.age-s.kidAge<=23;},text:'小孩搬出去了。晚餐的碗少了一個，你突然多出很多時間。',fx:{family:-1,hobby:1}});
+E('ml4','neg',.9,{ph:['work'],any:true,life:true,when:function(s){return s.age>=37;},text:'膝蓋和腰開始跟你討價還價，以前能做的運動，現在要先熱身十分鐘。',fx:{energy:-2,hobby:-1}});
+E('ml5','neg',.45,{ph:['work'],any:true,life:true,once:true,need:3,flow:'醫療費',att:2,big:true,excl:['he4'],when:function(s){return s.age>=50;},text:'一次例行檢查發現要做進一步治療，你請了一個月的假。那個月你第一次把交易全部交給停損單。',fx:{energy:-4,meaning:1,family:1}});
+E('ml6','neg',1.2,{ph:['work'],any:true,reg:D,big:true,when:function(s){return s.age>=53&&s.acct>=50;},text:'離退休只剩幾年，這一跌之後，你算不出還要再等幾年才回得來。',fx:{meaning:-2,energy:-2}});
+E('ml7','neg',.8,{ph:['work'],st:['prop','fund','sell','quant','broker','risk','day','gen','hh'],reg:D,when:function(s){return s.age>=36;},text:'公司在談組織精簡，名單上的人大多和你同一個年紀。',fx:{work:-2,energy:-1}});
+E('ml8','pos',.9,{ph:['work'],any:true,when:function(s){return s.age>=35&&s.workYears>=10&&s.job&&!s.job.temp&&s.job.setting!=='retired'&&s.job.setting!=='full';},text:'年輕同事來問你：「你遇過最慘的一年是哪一年？」你講了很久，他聽得很認真。',fx:{meaning:2,work:1}});
+E('ml9','neg',.5,{ph:['work'],any:true,life:true,once:true,big:true,when:function(s){return s.age>=50;},text:'一位很好的朋友走了。告別式上，你們這群人難得全部到齊。',fx:{friends:-3,meaning:-1}});
+E('ml10','pos',.9,{ph:['work'],any:true,once:true,when:function(s){return s.age>=48;},text:'同學會上，大家聊的不再是誰賺多少，是誰睡得好、誰還在運動。',fx:{friends:2}});
+E('ml11','pos',.7,{ph:['work'],any:true,once:true,when:function(s){return s.age>=50&&s.kid;},text:'小孩傳來一張照片，是他第一份薪水買給你的東西。',fx:{family:3,meaning:2}});
+E('ml12','flat',.9,{ph:['work'],any:true,when:function(s){return s.age>=50&&s.job&&s.job.setting!=='retired';},text:'你開始認真算：如果現在不做了，帳戶和存款能撐幾年？'});
+E('ml13','neg',.8,{ph:['work'],any:true,life:true,need:2,flow:'幫家裡',when:function(s){return s.age>=48;},text:'爸媽住的老房子要整修，兄弟姊妹開了好幾次會，最後每個人分攤一點。',fx:{family:1}});
+E('ml14','pos',.8,{ph:['work'],any:true,once:true,when:function(s){return s.age>=52&&s.flags.hobbyName;},text:function(s){return '你開始教年輕人'+s.flags.hobbyName+'，發現自己比想像中有耐心。';},fx:{hobby:2,friends:2,meaning:1}});
+
+/* 離婚線：冷戰 → 分居 → 離婚；離婚後的小孩與再交往 */
+E('dv1','neg',.9,{ph:['work'],any:true,life:true,once:true,att:1,excl:['lv4','fm2','lv7','lv8','lv9'],when:function(s){return s.married&&s.seen.lv6&&s.stats.love<=3;},text:'你們決定先分開住一陣子。搬走那天，你把自己的東西裝進四個紙箱。',fx:{love:-2,family:-1},fn:function(g){g.s.flags.separated=true;}});
+E('dv2','neg',1,{ph:['work'],any:true,need:1,flow:'扶養費',when:function(s){return s.custody==='other';},text:'每個月固定匯一筆扶養費。匯款備註欄，你每次都想寫點什麼，最後都空著。',fx:{family:-1}});
+E('dv3','pos',1,{ph:['work'],any:true,when:function(s){return s.custody==='other';},text:'接小孩的週末，你們去吃了他最喜歡的那家店。他問你：「你下次什麼時候來？」',fx:{family:2}});
+E('dv4','neg',.8,{ph:['work'],any:true,when:function(s){return s.custody==='other';},text:'你錯過了小孩的一場比賽，因為那天下午你在盯盤。',fx:{family:-2,meaning:-1}});
+E('dv5','pos',.9,{ph:['work'],any:true,once:true,when:function(s){return s.flags.divorced&&s.age-s.divorcedAge>=2;},text:'離婚兩年後，你第一次一個人去旅行，回來時覺得自己又是一個完整的人了。',fx:{meaning:2,energy:1}});
+/* 單身線：好處很多，也有一個人的難處 */
+E('sg1','pos',1.1,{ph:['work'],any:true,when:function(s){return !s.partner&&s.age>=27;},text:'這個月的錢怎麼花、週末去哪裡，全部你自己決定。你突然覺得很自由。',fx:{meaning:1,hobby:1}});
+E('sg2','pos',1,{ph:['work'],any:true,need:1,flow:'旅行',when:function(s){return !s.partner&&s.age>=25;},text:'你訂了下週出發的機票，沒有跟任何人商量。那趟旅行你一個人看了很多風景，也想清楚了幾件事。',fx:{energy:2,hobby:2}});
+E('sg3','pos',1,{ph:['work'],any:true,when:function(s){return !s.partner&&s.age>=30;},text:'你生日那天，幾個老朋友提著蛋糕出現在門口。你發現他們早就是你的家人了。',fx:{friends:3,meaning:1}});
+E('sg4','pos',.9,{ph:['work'],any:true,when:function(s){return !s.partner&&!s.calm;},text:'大虧的那一週，你不用跟任何人解釋。你一個人消化完，週一照常開盤。',fx:{meaning:1}});
+E('sg5','pos',.8,{ph:['work'],any:true,once:true,need:1,flow:'整理房子',when:function(s){return !s.partner&&s.age>=30;},text:'你把家裡照自己喜歡的樣子重新整理了一遍，連一盞燈都是自己挑的。',fx:{hobby:1,meaning:1,energy:1}});
+E('sg6','pos',.8,{ph:['work'],any:true,when:function(s){return !s.partner&&s.age>=32;},text:'過年你一個人出國，在陌生的城市跨年，傳了一張照片給爸媽。',fx:{energy:2,family:-1,hobby:1}});
+E('sg7','pos',.8,{ph:['work'],any:true,when:function(s){return !s.partner&&s.age>=33;},text:'姪子（外甥）很黏你，週末常常跑來找你。你成了他口中「最好玩的大人」。',fx:{family:2,meaning:1}});
+E('sg8','neg',.9,{ph:['work'],any:true,life:true,when:function(s){return !s.partner&&s.age>=33;},text:function(s){return '你發燒到起不來，一個人躺了兩天。'+(s.stats.friends>=6?'第二天朋友提著粥來敲門。':'冰箱裡只剩一瓶水。');},fx:{energy:-2}});
+E('sg9','neg',.9,{ph:['work'],any:true,life:true,need:1,flow:'照顧爸媽',when:function(s){return !s.partner&&s.age>=36;},text:'兄弟姊妹都有自己的家，爸媽回診、換藥，大多變成你在跑。',fx:{energy:-2,family:1}});
+E('sg10','flat',.9,{ph:['work'],any:true,once:true,when:function(s){return !s.partner&&s.age>=37;},text:'你第一次認真想老了之後要住哪裡、誰會是你的緊急聯絡人，然後把名字寫進了一張表。',fx:{meaning:1}});
+E('sg11','neg',.8,{ph:['work'],any:true,when:function(s){return !s.partner&&s.age>=32&&s.age<=45;},text:'同學聚會大家都在聊小孩和學區，你插不太上話。',fx:{friends:-1}});
+E('sg12','pos',.9,{ph:['work'],any:true,once:true,when:function(s){return !s.partner&&s.age>=50;},text:'你和幾個單身的老朋友說好，老了要住近一點，互相照應。',fx:{friends:3,meaning:2}});
+E('sg13','pos',.9,{ph:['work'],any:true,when:function(s){return s.flags.cohabit&&s.partner&&!s.married;},text:'你們一起住，但帳戶各自管。吵架的次數，比身邊結婚的朋友還少。',fx:{love:2}});
+/* 職業包：新手期、帶人、人生撞進交易 */
+E('rk1','neg',1.2,{ph:['work'],any:true,once:true,when:function(s){return inMarket(s)&&(s.mktYears||0)<=2;},text:'你第一次按下停損，手在抖。按完之後，股價就漲回來了。',fx:{meaning:-1}});
+E('rk2','flat',1.1,{ph:['work'],st:['prop','fund','sell','quant'],once:true,when:function(s){return (s.mktYears||0)<=2;},text:'主管把你叫進會議室，指著螢幕上那筆單問：「你的理由是什麼？」你講了三分鐘，他只回一句：「下次寫下來。」',fx:{work:1}});
+E('rk3','flat',1,{ph:['work'],any:true,once:true,when:function(s){return inMarket(s)&&(s.mktYears||0)<=2;},text:'你的交易日誌寫得比誰都認真，帳戶卻是你們這屆最難看的。',fx:{}});
+E('ld1','neg',1.4,{ph:['work'],any:true,when:function(s){return s.lead;},text:'你帶的新人第一次被停損砍到額度上限。你陪他寫檢討寫到半夜，像在看當年的自己。',fx:{energy:-1}});
+E('ld2','neg',1.2,{ph:['work'],any:true,reg:D,when:function(s){return s.lead;},text:'團隊這一年的績效拖累了你的年終。你自己的部位其實是賺的。',fx:{cash:-1,meaning:-1}});
+E('ld3','pos',1.3,{ph:['work'],any:true,once:true,when:function(s){return s.lead;},text:'你帶的新人第一次穩定獲利一整季，請你吃飯。他說：「你那句『下次寫下來』，我真的有寫。」',fx:{meaning:2}});
+E('ld4','flat',1.1,{ph:['work'],any:true,once:true,when:function(s){return s.lead;},text:'你發現自己已經好幾個月沒有自己下單了。手感變鈍，會議變多。',fx:{work:1,hobby:-1}});
+E('ld5','neg',.6,{ph:['work'],any:true,once:true,reg:D,when:function(s){return s.lead;},text:'公司要縮編，要你在團隊裡圈出一個裁員名單。你圈完那天，沒有回家吃飯。',fx:{meaning:-2,energy:-1}});
+function hit(s,k,a,b){return s.lifeHit&&!s.lifeHit.used&&s.lifeHit.k===k&&s.age-s.lifeHit.age>=(a||1)&&s.age-s.lifeHit.age<=(b||3)&&!s.calm&&s.acct>=5;}
+function useHit(g){if(g.s.lifeHit)g.s.lifeHit.used=true;}
+function impulse(g,r,label){var s=g.s,t=Math.max(1,Math.round(s.acct*r));s.acct-=t;addFlow(s,label,t);s.extraText=' 這一筆，帳戶少了 '+t+' 萬。';useHit(g);}
+E('cx1','neg',3,{ph:['work'],any:true,when:function(s){return hit(s,'ill');},text:'家人住院那段時間，你在醫院走廊用手機看盤，下了一筆沒想清楚的單。',fn:function(g){impulse(g,.06,'衝動下單');},fx:{energy:-1}});
+E('cx2','neg',3,{ph:['work'],any:true,when:function(s){return hit(s,'loss');},text:'辦完喪事回到螢幕前，你發現自己對漲跌沒有感覺了。那幾個月你照常下單，卻記不得自己為什麼買。',fn:useHit,att:2,fx:{meaning:-1}});
+E('cx3','neg',3,{ph:['work'],any:true,when:function(s){return hit(s,'split');},text:'分開之後那幾個月，你的交易次數變成以前的三倍。對帳單上的手續費，比你想得還多。',fn:function(g){g.s.tilt=Math.min(3,g.s.tilt+2);impulse(g,.05,'過度交易');},fx:{energy:-1}});
+E('cx4','flat',3,{ph:['work'],any:true,when:function(s){return hit(s,'baby')&&s.lev>0;},text:'小孩半夜哭醒，你邊拍背邊看美股。那一年你把期貨部位關了，因為你知道自己顧不了。',fn:function(g){g.s.lev=Math.max(0,g.s.lev-1);useHit(g);},fx:{family:1,work:-1}});
+E('cx5','flat',3,{ph:['work'],any:true,when:function(s){return hit(s,'baby')&&s.lev===0;},text:'小孩出生之後，你只在午休看一次盤。帳戶沒有變差，你有點意外。',fn:useHit,fx:{family:1}});
+E('cx6','pos',3,{ph:['work'],any:true,when:function(s){return hit(s,'crash');},text:'車禍後在家休養，你第一次一整個月沒看盤。回來一看，帳戶沒有因為你不在而變差。',fn:useHit,fx:{meaning:1,energy:1}});
+E('cx7','neg',3,{ph:['work'],any:true,when:function(s){return hit(s,'scam');},text:'被騙之後，你對所有「穩賺」的訊息都起了疑心，連自己的策略也不太敢相信，好幾次該進場都沒按下去。',fn:useHit,fx:{meaning:-1,work:-1}});
+var EVBYID={};
+var SYSTEM_NEG_FALLBACK={id:'zz_neg',tone:'neg',w:1,ph:['work'],any:true,text:'這一年有好幾個週末你都在補進度，朋友的邀約只好一一推掉。',fx:{friends:-1,energy:-1}};
+
+/* ---------- 起始狀態 ---------- */
+EVENTS.forEach(function(e){EVBYID[e.id]=e;});
+/* 離婚：決定監護、之後可以再交往 */
+function divorce(g){
+  var s=g.s;s.married=false;s.partner=false;s.flags.divorced=true;s.divorcedAge=s.age;s.flags.separated=false;
+  if(s.kid){s.custody=g.rng.chance(.5)?'self':'other';s.extraText+=s.custody==='self'?' 小孩跟你住，週末去對方那裡。':' 小孩跟對方住，你每兩週去接一次。';}
+}
+function newState(bg){
+  var s={
+    age:START_AGE,phase:'start',bg:bg,
+    stats:{energy:6,work:4,cash:bg.money.cash,love:5,family:5,friends:5,hobby:4,meaning:5},
+    acct:bg.money.acct,peak:bg.money.acct,startAcct:bg.money.acct,maxAcct:bg.money.acct,maxDD:0,lev:0,debt:false,
+    job:null,workYears:0,tradeYears:0,fundRole:'research',badRank:0,
+    focus:'mkt',att:0,tilt:0,pause:0,lastR:0,skillBonus:0,baseSkill:0,flows:{},lastIds:{},
+    partner:false,married:false,kid:false,house:false,hidden:false,told:false,
+    needs:[],nowMsgs:[],seen:{},decBig:{},flags:{},pending:[],log:[],choices:[],reflections:[],rdone:{},
+    neg:0,pos:0,flat:0,lastNeg:0,dbl:0,dblNow:false,careDone:0,ddOpen:false,winAsked:false,houseAsked:false,
+    firstJobAge:null,everRealJob:false,curve:[]
+  };
+  if(bg.money.energy)fxApply(s,{energy:bg.money.energy},true);
+  [bg.family,bg.city,bg.major,bg.trait].forEach(function(x){fxApply(s,x.fx,true);s.baseSkill+=x.sk||0;});
+  s.radar0=radar(s);s.radarPrev=s.radar0;
+  return s;
+}
+/* ---------- 雷達：八個面向（0–10）；帳戶另外看數字 ---------- */
+var RADAR_LABELS=['健康','工作','財務','感情','家庭','朋友','興趣','意義感'];
+function skillNow(s){return Math.min(.07,s.tradeYears*.012)+s.skillBonus+s.baseSkill;}
+function radar(s){
+  /* 財務＝現金緩衝和帳戶厚度一起看（帳戶 400 萬以上算滿分） */
+  return STAT_KEYS.map(function(k){return k==='cash'?clamp(Math.round((s.stats.cash+Math.min(10,s.acct/40))/2),0,10):s.stats[k];});
+}
+
+/* ---------- 錄取機率（設計權重） ---------- */
+function hireP(s,k){
+  var st=SETTINGS[k],p=st.p,m=s.bg.major.k;
+  if(k==='quant'&&m!=='stem')p*=.45;
+  if((k==='prop'||k==='fund'||k==='sell')&&m==='fin')p+=.12;
+  if(st.fin&&!s.bg.city.hub)p-=.08;
+  if(s.age>=35&&(k==='prop'||k==='sell'||k==='quant'))p-=.15;
+  if(s.age>=45&&k!=='full'&&k!=='temp')p-=.1;
+  if(s.age>=52&&k!=='full'&&k!=='temp')p-=.1;
+  p+=Math.min(.15,s.workYears*.03);
+  p+=(s.stats.friends-5)*.01+(s.stats.work-5)*.01;
+  if(k==='full')return 1;
+  return clamp(p,BAL.hireFloor,.92);
+}
+
+/* ---------- 建立事件 ---------- */
+function eligible(s,e){
+  if(e.ph&&e.ph.indexOf(s.phase)<0)return false;
+  if(e.once&&s.seen[e.id])return false;
+  if(e.reg&&!(s.mkt&&e.reg.indexOf(s.mkt.k)>=0))return false;
+  if(e.shock&&!(s.mkt&&s.mkt.shock))return false;
+  if(s.phase==='work'){
+    var j=s.job,real=j&&!j.temp;
+    if(!real&&!e.any)return false;
+    if(e.st&&!(real&&e.st.indexOf(j.setting)>=0))return false;
+  }
+  if(e.when&&!e.when(s))return false;
+  /* 不再盯盤（退休或身體撐不住）：不會再有看盤、追股票的事 */
+  if(s.calm&&(/^m\d/.test(e.id)||/盤|追了一檔|題材股|停損/.test(typeof e.text==='string'?e.text:'')))return false;
+  if(s.job&&s.job.setting==='retired'&&/同事|主管|公司|上班/.test(typeof e.text==='string'?e.text:''))return false;
+  return true;
+}
+var HARD_IDS=['sc4','sc3','lv3','lv10','fm4','fm5','he4','sc1','z1','z5','dv1','ml1','ml2','ml5','ml6','ml9'];
+var BIGRE_G=/裁員|撤換|額度被收|代沖銷|不續聘|離婚|過世/;
+function weightOf(s,e,evs){
+  var w=e.w;
+  if(e.wf)w*=e.wf(s);
+  var sup=supportOf(s),lowE=Math.max(0,5-s.stats.energy),lowS=Math.max(0,5-sup),lowM=Math.max(0,5-s.stats.meaning);
+  if(e.tone==='neg'){w*=BAL.negW;w*=1+lowE*BAL.lowStatNeg+lowM*.03;}
+  if(e.tone==='pos'){
+    w*=1+Math.max(0,sup-5)*.05+(lowE+lowS)*BAL.lowStatPos;
+    if(s.lastNeg>=2)w*=BAL.pity;
+  }
+  /* 每個十年保證有幾件重量級大事：十年快過完還不到兩件，這個年紀該來的事加重 */
+  var dec=Math.floor(s.age/10),SIG={2:['sc4','sc3','lv3','sc1','z1','z5'],3:['lv3','fm2','he4','fm4','z5','sc1','lv10','dv1','z1'],4:['fm4','he4','fm5','dv1','lv10','ml1','ml5','z5'],5:['fm5','ml1','ml2','ml5','ml6','ml9','he4']}[dec],TGT={2:2,3:2,4:2,5:2}[dec];
+  if(SIG&&SIG.indexOf(e.id)>=0&&(s.decBig[dec]||0)<TGT&&s.age%10>=5)w*=((s.decBig[dec]||0)===0&&s.age%10>=7)?7:4;
+  /* 連續四年沒有大難關，真正的難關加重 */
+  if(e.tone==='neg'&&HARD_IDS.indexOf(e.id)>=0&&s.age-(s.lastHardAge||START_AGE-1)>=4)w*=3;
+  if(e.life&&e.tone==='neg'){
+    if(down(s.mkt))w*=BAL.bearLife;
+    if(s.mkt&&s.mkt.shock)w*=BAL.shockLife;
+  }
+  var sn=s.seen[e.id]||0;
+  if(sn>=(e.rep||2))return 0;
+  if(s.lastIds[e.id])return 0;
+  if(sn)w*=Math.pow(.35,sn);
+  var same=0;evs.forEach(function(x){if(x.tone===e.tone)same++;});
+  if(same>0)w*=.5;
+  return w;
+}
+function pickEvent(g,evs){
+  var s=g.s,have={};evs.forEach(function(x){have[x.id]=1;});
+  var pool=EVENTS.filter(function(e){
+    if(have[e.id]||!eligible(s,e))return false;
+    /* 同一年互斥：彼此矛盾的事件不會出現在同一年（雙向） */
+    if(e.excl&&e.excl.some(function(x){return have[x];}))return false;
+    if(evs.some(function(x){var o=EVBYID[x.id];return o&&o.excl&&o.excl.indexOf(e.id)>=0;}))return false;
+    return true;
+  });
+  return g.rng.weighted(pool,function(x){return weightOf(s,x,evs);});
+}
+/* 生活要用錢：現金緩衝不夠，就從帳戶賣；帳戶也不夠，就借 */
+function addIn(s,label,amt){if(amt>=1){s.inflows[label]=(s.inflows[label]||0)+amt;if(label==='借款'||label==='增貸')s.debtAmt=(s.debtAmt||0)+amt;}}
+/* 帳戶那一行：照時間順序寫，選擇造成的進出也算進來 */
+function acctLine(s){
+  var parts=['你的帳戶：年初 '+wan(s.yrStart)+' 萬'];
+  if(s.yrDep)parts.push('存進 '+s.yrDep+' 萬');
+  if(s.pausedNow)parts.push('這一年沒有交易，放定存 +1%');
+  else if(s.yrStart+s.yrDep>=1)parts.push('交易報酬 '+fmtR(s.lastR));
+  if(s.liqZero)parts.push('被砍倉到歸零');
+  Object.keys(s.inflows).forEach(function(k){parts.push(k+' +'+wan(s.inflows[k])+' 萬');});
+  Object.keys(s.flows).forEach(function(k){parts.push(k+' −'+wan(s.flows[k])+' 萬');});
+  return parts.join('，')+'，年底 '+wan(s.acct)+' 萬。';
+}
+function addFlow(s,label,amt){if(amt>=1){s.flows[label]=(s.flows[label]||0)+amt;}}
+function payNeed(s,n,why,flow){
+  var c=s.stats.cash;
+  if(c>=n){s.stats.cash=c-n;return '這筆大約 '+(n*BAL.wanPerPoint)+' 萬，從存款付。';}
+  var shortW=(n-c)*BAL.wanPerPoint;s.stats.cash=0;
+  var d=dd(s),take=Math.min(s.acct,shortW),txt='';
+  if(take>=1){
+    s.acct-=take;s.peak=Math.max(s.acct,s.peak-take);addFlow(s,flow||'為了生活賣出',take);
+    txt='這筆大約 '+(n*BAL.wanPerPoint)+' 萬。'+(why||'手上的現金不夠')+'，你從帳戶賣掉 '+wan(take)+' 萬'+(d>=.15?'，那時帳戶離高點 -'+pct(d)+'%，等於把虧損認在低點':'');
+    s.flags.soldLow=s.flags.soldLow||(d>=.15);
+    if(d>=.15&&!s.woundNow){s.woundNow=true;s.tilt=Math.min(3,s.tilt+1);s.woundCount=(s.woundCount||0)+1;if(s.woundCount<=3)s.pending.push({tone:'neg',text:['那筆賣在低點的錢，你之後每次看到那檔股票都會想起來。','你又一次在低點把股票換成生活費。這一次你沒有截圖。','賣出的那天，那檔股票收在當月最低。你關掉 app，去洗了很久的碗。'][s.woundCount-1],fx:{meaning:-1}});}
+  }
+  if(shortW-take>=10){
+    s.debt=true;s.debtAmt=(s.debtAmt||0)+Math.round(shortW-take);
+    txt+=(txt?'；':(why||'手上的現金不夠')+'，')+'還差 '+wan(shortW-take)+' 萬，只好借信貸';
+  }else if(shortW-take>=1){
+    txt+=(txt?'；':(why||'手上的現金不夠')+'，')+'還差 '+wan(shortW-take)+' 萬，先刷卡分期撐過去';
+  }
+  return txt?txt+'。':'';
+}
+function materialize(g,e){
+  var s=g.s;
+  var text=typeof e.text==='function'?e.text(s):e.text;
+  s.seen[e.id]=(s.seen[e.id]||0)+1;
+  s.extraText='';
+  if(e.fn)e.fn(g);
+  if(s.extraText){text+=s.extraText;s.extraText='';}
+  if(e.att)s.att+=e.att*BAL.attCost*(s.focus==='fam'?.5:1);
+  if(e.tilt)s.tilt=Math.min(3,s.tilt+e.tilt);
+  if(e.need){var pt=payNeed(s,e.need,'手上的現金不夠',e.flow);if(pt)text+=' '+pt;}
+  return {id:e.id,tone:e.tone,text:text,fx:e.fx,life:!!e.life};
+}
+
+/* ---------- 每一年：行情、帳戶 ---------- */
+function marketTick(g,M){
+  var s=g.s,rng=g.rng,y=s.mkt,R=REG[y.k];
+  M.push({tone:R.tone,kind:'mkt',text:(y.year?y.year+' 年的台股：':'這一年的台股：')+R.n+(y.note?'，'+y.note:'')+'（大盤約 '+fmtR(y.rm)+'）。'});
+  s.pausedNow=false;
+  /* 這一年的薪水存進帳戶（行情好的年份，有獎金的工作存得比較多） */
+  var j=s.job,dep=0;s.yrStart=s.acct;s.flows={};s.inflows={};s.liqZero=false;s.woundNow=false;
+  if(j&&s.phase==='work'){var st=SETTINGS[j.setting];dep=Math.round((st.save||0)*(up(y)&&(j.setting==='prop'||j.setting==='sell'||j.setting==='quant')?1.6:1));s.acct+=dep;s.peak+=dep;}
+  s.yrDep=dep;s.depSum=(s.depSum||0)+dep;if(s.acct0==null)s.acct0=s.yrStart;
+  var r;
+  if(s.pause){
+    s.pause=0;r=.01;s.pausedNow=true;s.acct*=1.01;
+    M.push({tone:'flat',kind:'acct',text:'這一年你沒有交易。'});
+  }else{
+    var expo=s.calm?.35:BAL.expo[s.lev]*(1+s.tilt*.25);
+    var skill=s.calm?0:skillNow(s)-.045;
+    var foc={mkt:.04,fam:-.02,body:-.01,hobby:-.02,learn:0}[s.focus]||0;
+    var att=Math.min(BAL.attCap,s.att);
+    r=expo*y.rm+skill+foc-att+rng.gauss()*(.08+.05*s.lev);
+    if(s.stats.energy<=3)r-=.03;
+    var forced=false;
+    if(s.lev>=1&&(y.k==='crash'||y.shock)&&rng.chance(BAL.liqP[s.lev])){
+      forced=true;r=Math.min(r,s.lev===1?-.4:-.6);
+    }
+    r=Math.max(r,-.95);
+    var before=s.acct;
+    s.acct=Math.max(0,s.acct*(1+r));s.yrBefore=before;
+    if(forced){
+      M.push({tone:'neg',kind:'acct',text:s.lev===1?'維持率跌破，營業員打電話來要你補錢。你補不出來，部位被賣在當天的低點。':'保證金不夠，期貨商把你的部位一口氣代沖銷，價格是你從沒想過的位置。'});
+      if(s.lev===2&&y.k==='crash'&&rng.chance(.15)){s.debt=true;s.acct=0;s.liqZero=true;M.push({tone:'neg',kind:'acct',text:'砍完之後，帳戶不只歸零，還倒欠期貨商一筆錢。'});}
+      s.lev=Math.max(0,s.lev-1);
+      M.push({tone:'flat',kind:'acct',text:'砍倉之後，你把槓桿降成「'+LEV[s.lev]+'」。'});
+    }
+    if(att>=.05&&!s.calm)M.push({tone:'flat',kind:'acct',text:'這一年生活裡的事佔掉你很多心思，好幾個本來會做的單都錯過了。'});
+    if(before<1)M.push({tone:'neg',kind:'acct',text:'你暫時沒有錢可以交易了。'});
+    s.tradeYears++;
+  }
+  s.att=0;s.tilt=Math.max(0,s.tilt-1);s.lastR=r;
+  if(s.acct>s.peak)s.peak=s.acct;
+  s.maxDD=Math.max(s.maxDD,dd(s));
+}
+/* 工作這一年：職位本身也有停損線 */
+function workTick(g,M){
+  var s=g.s,rng=g.rng,j=s.job,y=s.mkt,k=j&&!j.temp?j.setting:null;
+  if(!k)return;
+  /* 健康很差，連飯碗都會碰到 */
+  if(k==='retired')return;
+  if(k!=='full'&&k!=='media'&&s.stats.energy<=2&&rng.chance(.12)){
+    s.job=null;M.push({tone:'neg',text:'你連請了好幾次病假，績效面談時主管語氣很客氣，結論是不續聘。',fx:{work:-3,meaning:-1}});return;
+  }
+  if(k==='prop'&&j.years>=1&&down(y)&&rng.chance(.28)){
+    s.job={setting:'risk',years:0};
+    M.push({tone:'neg',text:'部門今年虧損，你的額度被收回，被調去做風控。你不用再扛部位，也不再是交易員了。',fx:{work:-3,meaning:-1}});return;
+  }
+  if(k==='sell'&&down(y)&&rng.chance(.25)){
+    s.job=null;M.push({tone:'neg',text:'裁員名單出來了，有你。你在行情最差的時候，同時失去了薪水。',fx:{work:-4,cash:-1,meaning:-1}});return;
+  }
+  if(k==='quant'&&down(y)&&rng.chance(.15)){
+    s.job=null;M.push({tone:'neg',text:'交易室連虧兩季，合夥人決定先收起來。',fx:{work:-3,meaning:-1}});return;
+  }
+  if(k==='day'&&down(y)&&rng.chance(.08)){
+    s.job=null;M.push({tone:'neg',text:'公司裁員，你在名單上。薪水沒了，帳戶也正在跌。',fx:{work:-3,cash:-1,meaning:-1}});return;
+  }
+  if(k==='fund'){
+    if(s.fundRole==='research'&&j.years>=2&&rng.chance(.22)){
+      s.fundRole='pm';M.push({tone:'pos',text:'你升為基金經理人。接下來每一天，你的名字都排在一張排名表上。',fx:{work:3,meaning:1}});
+    }else if(s.fundRole==='pm'){
+      if(rng.chance(.33-Math.min(.12,s.tradeYears*.01))){
+        s.badRank++;
+        M.push({tone:'neg',text:up(y)?'大盤漲很多，你的基金漲得少，排名掉到同類後段。在這一行，落後也算輸。':'基金排名掉到同類後段，業務部開始來問原因。',fx:{work:-2,energy:-1}});
+      }else s.badRank=0;
+      if(s.badRank>=2){
+        s.badRank=0;
+        if(rng.chance(.5)){s.fundRole='research';M.push({tone:'neg',text:'連續兩年排名落後，基金換人操盤，你回去做研究員。',fx:{work:-3,meaning:-1}});}
+        else{s.job=null;M.push({tone:'neg',text:'連續兩年排名落後，你被撤換，決定離開這家投信。',fx:{work:-4,meaning:-1}});}
+      }
+    }
+  }
+  if(k==='media'&&up(y)&&rng.chance(.25)&&(s.age-(s.mediaHot||0))>=3){s.mediaHot=s.age;M.push({tone:'pos',text:'行情熱，講座場場客滿。',fx:{cash:1}});}
+}
+/* 沒有薪水的人，生活費從帳戶出 */
+function livingTick(g,M){
+  var s=g.s,j=s.job;
+  /* 興趣越投入越花錢 */
+  if(s.flags.hobbyName&&s.stats.hobby>=7&&g.rng.chance(.3)){var c0=s.stats.cash;payNeed(s,1,'','興趣花費');
+    if(c0<1&&!s.flags.hobbyMsg){s.flags.hobbyMsg=true;M.push({tone:'flat',text:'今年花在'+s.flags.hobbyName+'上的錢大約 10 萬，存款不夠，是從帳戶賣出來付的。'});}}
+  if(j&&j.setting==='retired'){
+    /* 退休：生活費照計畫從帳戶提，不算被迫賣 */
+    var rc=Math.min(s.acct,20+(s.house?5:0));s.acct-=rc;s.peak=Math.max(s.acct,s.peak-rc);addFlow(s,'退休生活費',rc);
+    if(s.stats.cash<3)s.stats.cash++;
+    if(s.acct<20&&!s.flags.retireBroke){s.flags.retireBroke=true;M.push({tone:'neg',text:'帳戶快見底了。你開始找兼職，也重新算了一次每個月能花多少。',fx:{meaning:-1}});s.job=null;s.calm=false;}
+    return;
+  }
+  var noPay=!j||(j.setting==='full');
+  if(!noPay)return;
+  var cost=2+(s.kid?1:0)+(s.house?1:0);
+  var f0=s.flags.soldLowN||0,d0=s.debt,t=payNeed(s,cost,'這一年的生活費超過了存款','生活費');
+  if(t&&(s.woundNow||(!d0&&s.debt))&&(s.livMsg=(s.livMsg||0)+1)<=3)M.push({tone:'neg',text:t.replace(/^這筆大約 \d+ 萬。/,'')});
+  if(j&&j.setting==='full'&&s.acct<15+(s.kid?10:0)+(s.house?5:0)){
+    s.job=null;M.push({tone:'neg',text:'帳戶已經撐不起生活費了。你開始投履歷，先找一份有薪水的工作。',fx:{work:-3,meaning:-1}});
+  }
+}
+function workYearEnd(g){
+  var s=g.s,j=s.job,y=s.mkt;
+  if(j&&!j.temp){
+    s.workYears++;j.years++;s.everRealJob=true;
+    var st=SETTINGS[j.setting];
+    if(j.setting!=='full'&&j.setting!=='media'){var cap=s.house?5:7;if(s.stats.cash<cap)s.stats.cash++;if(s.stats.cash<4)s.stats.cash++;}
+  }else if(j&&j.temp){j.years++;fxApply(s,{work:-1},true);}
+  else if(!j)fxApply(s,{work:-1},true);
+  if(s.debt&&s.debtPlan){s.stats.cash=Math.max(0,s.stats.cash-1);}
+  if(s.debt&&!s.debtPlan){
+    if(s.stats.cash>=7){s.stats.cash-=3;s.debt=false;s.debtAmt=0;s.nowMsgs.push({tone:'pos',text:'你用存款把負債還清了，刪掉了還款提醒。',fx:{energy:1}});}
+    else{var da=Math.max(10,Math.round(s.debtAmt||30));if(s.acct>=da+50&&g.rng.chance(.5)){s.acct-=da;s.peak=Math.max(s.acct,s.peak-da);addFlow(s,'還清負債',da);s.debt=false;s.debtAmt=0;s.nowMsgs.push({tone:'pos',text:'你從帳戶拿出 '+da+' 萬，把負債還清了。',fx:{energy:1}});}}
+  }
+  s.maxAcct=Math.max(s.maxAcct,s.acct);
+}
+
+/* ---------- 選擇點 ---------- */
+function gamble(g,p,okEv,failEv,onOk,onFail){
+  if(g.rng.chance(p)){g.s.pending.push(okEv);if(onOk)onOk(g);}
+  else{g.s.pending.push(failEv);if(onFail)onFail(g);}
+}
+function jobSub(s,k){
+  var st=SETTINGS[k],a='';
+  if(k==='quant'&&s.bg.major.k!=='stem')a='多半找理工背景，你要多花力氣證明自己。';
+  else if(st.fin&&!s.bg.city.hub)a='職缺多在台北，可能要搬家。';
+  else if(s.age>=35&&(k==='prop'||k==='sell'||k==='quant'))a='這個年紀轉進來，機會比較窄。';
+  return a+'收入：'+st.pay;
+}
+function applyJob(g,k){
+  var s=g.s,rng=g.rng,st=SETTINGS[k];
+  var ok=rng.chance(hireP(s,k)),keep=s.job&&!s.job.temp;
+  if(s.phase==='start')s.phase='work';
+  if(ok){
+    s.job={setting:k,years:0,temp:false};
+    if(k==='fund')s.fundRole='research';
+    if(s.firstJobAge==null)s.firstJobAge=s.age+1;
+    var tx=k==='full'?'你決定全職交易。從現在起，生活費要從存款和帳戶裡出。':'你錄取了'+st.name+'，職稱是'+(k==='fund'?'研究員':st.title)+'。'+st.pay+'。';
+    s.pending.push({tone:k==='full'?'flat':'pos',text:tx,fx:{work:2,meaning:1}});
+  }else{
+    var tx2='履歷沒有下文，或在面試後收到「很可惜」的通知：'+st.name+'。';
+    if(keep)s.pending.push({tone:'flat',text:tx2+'你繼續待在原本的位置。'});
+    else{
+      s.job={setting:'temp',years:0,temp:true};
+      if(s.firstJobAge==null)s.firstJobAge=s.age+1;
+      s.pending.push({tone:'neg',text:tx2+'你先接了兼職，一邊繼續找。',fx:{work:-1,meaning:-1}});
+    }
+  }
+}
+var JOB_KEYS={
+  start:['prop','fund','sell','quant','broker','day'],
+  fin:['prop','fund','sell','quant','broker','risk','day'],
+  exit:['risk','media','hh','gen']
+};
+function jobDecision(g,mode,titleText){
+  var s=g.s,cur=s.job&&!s.job.temp?s.job.setting:null;
+  var keys=(JOB_KEYS[mode]||JOB_KEYS.start).filter(function(k){return k!==cur;});
+  var opts=keys.map(function(k){return {label:SETTINGS[k].name,sub:jobSub(s,k),act:function(g){applyJob(g,k);}};});
+  if(mode!=='exit'&&cur!=='full'&&s.acct>=30)opts.push({label:'全職交易，用自己的帳戶',sub:'沒有薪水，生活費從帳戶出。帳戶現在 '+wan(s.acct)+' 萬',act:function(g){applyJob(g,'full');}});
+  if(mode!=='exit')opts.push({label:'離開市場，找別的工作',sub:'下一步會再選要去哪裡',act:function(g){return {followup:jobDecision(g,'exit','離開市場：你想去哪裡？')};}});
+  return {id:'job:'+mode,title:titleText||(s.job&&s.job.temp?'還在兼職：這一年你想投哪裡？':'下一份工作：你想投哪裡？'),options:opts};
+}
+function decisionPath(g){
+  var d=jobDecision(g,'start','剛畢業：你想從哪裡進入市場？');
+  d.id='path';
+  d.options=d.options.filter(function(o){return o.label!=='離開市場，找別的工作';});
+  return d;
+}
+function levDecisionOpts(s){
+  var o=[];
+  if(s.lev<2)o.push({label:'開大槓桿（'+LEV[s.lev+1]+'）',sub:'賺的時候放大，崩跌時可能被追繳或砍倉',act:function(g){g.s.lev++;g.s.tilt=Math.min(3,g.s.tilt+1);g.s.pending.push({tone:'flat',text:'你開始'+LEV[g.s.lev]+'。'});}});
+  return o;
+}
+function decisionDD(g){
+  var s=g.s,d=pct(dd(s));
+  var opts=[
+    {label:'認賠，把部位縮小',sub:'接受這個數字，降低槓桿',act:function(g){g.s.lev=Math.max(0,g.s.lev-1);g.s.tilt=0;g.s.pending.push({tone:'flat',text:'你把部位砍到睡得著的大小。這個決定沒有讓帳戶變好看，但你那週第一次睡滿七小時。',fx:{meaning:-1,energy:1}});}},
+    {label:'攤平加碼，想辦法拗回來',sub:'如果反彈，很快回本；如果沒有，會更深',act:function(g){g.s.tilt=3;g.s.lev=Math.min(2,g.s.lev+1);g.s.pending.push({tone:'neg',text:'你改成「'+LEV[g.s.lev]+'」加碼攤平，告訴自己只要反彈一段就好。'});}},
+    {label:'先停一年，不交易',sub:'帳戶放著，把力氣放回生活',act:function(g){g.s.pause=1;g.s.tilt=0;g.s.pending.push({tone:'flat',text:'你把交易軟體刪掉，跟自己說一年後再看。',fx:{energy:2,meaning:-1}});}},
+    {label:'借錢補進去（信貸或房屋增貸）',sub:'帳戶多一筆子彈，每個月多一筆還款',act:function(g){g.s.acct+=30;g.s.peak+=30;g.s.debt=true;addIn(g.s,'借款',30);g.s.tilt=Math.min(3,g.s.tilt+1);g.s.pending.push({tone:'neg',text:g.rng.pick(['你跟銀行借了 30 萬信貸，全部補進帳戶，帳戶變成 '+wan(g.s.acct)+' 萬。手機裡多了一個還款提醒。','你借了 30 萬補進去，帳戶回到 '+wan(g.s.acct)+' 萬。你沒有跟任何人說。','30 萬借款撥款那天，你一口氣全部買回去。帳戶 '+wan(g.s.acct)+' 萬，每個月多一筆要還的錢。'])});}}
+  ];
+  if(s.married)opts.splice(1,0,{label:'回家和伴侶一起決定',sub:'把數字攤開，一起決定還能承受多少',act:function(g){
+    gamble(g,clamp(.4+g.s.stats.love*.04,.4,.8),{tone:'pos',text:'你們把帳戶攤開來看，一起決定先降槓桿、守住生活費。那天晚上很難熬，但不是你一個人。',fx:{love:3,meaning:1}},
+      {tone:'neg',text:'攤開數字之後，你們吵了起來。最後還是降了槓桿，但家裡安靜了好一陣子。',fx:{love:-2}},
+      function(g){g.s.lev=Math.max(0,g.s.lev-1);g.s.told=true;g.s.tilt=0;},function(g){g.s.lev=Math.max(0,g.s.lev-1);g.s.told=true;g.s.tilt=0;});}});
+  return {id:'dd',title:'帳戶從高點跌了 '+d+'%：你怎麼做？',options:opts};
+}
+function decisionWin(g){
+  var s=g.s;s.winAsked=true;
+  var opts=[];
+  if(!s.job||s.job.setting!=='full')opts.push({label:'辭職，全職交易',sub:'時間全給市場；生活費從此從帳戶出',act:function(g){applyJob(g,'full');}});
+  opts.push({label:'把一部分拿出來，放進生活',sub:'帳戶少三成，現金緩衝變厚',act:function(g){var t=g.s.acct*.3;g.s.acct-=t;g.s.peak=Math.max(g.s.acct,g.s.peak-t);addFlow(g.s,'轉進生活',t);g.s.pending.push({tone:'pos',text:'你把 '+wan(t)+' 萬轉出來，放進生活的帳戶，交易帳戶剩 '+wan(g.s.acct)+' 萬。數字變小了，心裡比較穩。',fx:{cash:3}});}});
+  opts=opts.concat(levDecisionOpts(s));
+  opts.push({label:'照原本的方式繼續',sub:'不加也不減',act:function(g){g.s.pending.push({tone:'flat',text:'你沒有改變做法，只是更常想起這個數字。'});}});
+  return {id:'win',title:'帳戶來到 '+wan(s.acct)+' 萬，是起步時的好幾倍：接下來呢？',options:opts};
+}
+function decisionTell(g){
+  var s=g.s;
+  return {id:'tell',title:'這一年帳戶虧了 '+pct(-s.lastR)+'%。要跟'+(s.partner?'伴侶':'家人')+'說嗎？',options:[
+    {label:'說，把數字攤開',sub:'現在會很難受',act:function(g){g.s.told=true;g.s.hidden=false;
+      var who=g.s.partner?'love':'family',ok={},bad={energy:1};ok[who]=3;bad[who]=-2;
+      gamble(g,clamp(.4+g.s.stats[who]*.05,.4,.85),{tone:'pos',text:'家人沒有罵你，只問：「接下來要怎麼辦？」',fx:ok},{tone:'neg',text:'說完之後，家裡的氣氛冷了好幾天。但至少不用再藏了。',fx:bad});}},
+    {label:'先不說，自己想辦法補回來',sub:'現在比較輕鬆',act:function(g){g.s.hidden=true;g.s.tilt=Math.min(3,g.s.tilt+1);g.s.pending.push({tone:'flat',text:'你把對帳單的通知關掉，跟自己說等補回來再講。'});}},
+    {label:'先跟一個信得過的朋友說',sub:'家人那邊再看看',act:function(g){g.s.pending.push({tone:'pos',text:'朋友聽完沒有給建議，只說：「你一個人扛太久了。」',fx:{friends:2}});}}
+  ]};
+}
+function housePrice(s){return s.bg.city.house;}
+function decisionHouse(g){
+  var s=g.s;s.houseAsked=true;
+  var price=housePrice(s),dp=Math.round(price*.2),top=Math.round(price*.1);
+  if(s.house)return null;
+  if(s.acct<dp){s.houseAsked=false;s.houseQueued=false;return null;}
+  return {id:'house',title:'身邊的人開始買房。在'+s.bg.city.n+'，一間兩房大約 '+price+' 萬，頭期兩成要 '+dp+' 萬。你呢？',options:[
+    {label:'買，頭期款從帳戶拿',sub:'帳戶少 '+dp+' 萬，每年多一筆房貸，現金緩衝會變薄',act:function(g){g.s.acct-=dp;g.s.peak=Math.max(g.s.acct,g.s.peak-dp);g.s.house=true;addFlow(g.s,'頭期款',dp);g.s.pending.push({tone:'pos',text:'你簽了約，拿到一串鑰匙。頭期款 '+dp+' 萬從帳戶付出，帳戶剩 '+wan(g.s.acct)+' 萬，每年多一筆房貸。',fx:{family:1,meaning:1,cash:-1}});}},
+    {label:'買，再用房屋增貸投入股市',sub:'頭期 '+dp+' 萬從帳戶出，再增貸 '+top+' 萬放回帳戶；房貸、增貸、融資一起來',act:function(g){g.s.acct+=top-dp;g.s.peak=Math.max(g.s.acct,g.s.peak+top-dp);addFlow(g.s,'頭期款',dp);addIn(g.s,'增貸',top);g.s.house=true;g.s.debt=true;g.s.lev=Math.max(g.s.lev,1);g.s.pending.push({tone:'flat',text:'頭期 '+dp+' 萬付出去，又增貸 '+top+' 萬放回帳戶，帳戶變成 '+wan(g.s.acct)+' 萬，還開了融資。朋友說這叫「四貸同堂」。'});}},
+    {label:'先租，帳戶留著',sub:'彈性留著，房價不等人',act:function(g){g.s.pending.push({tone:'flat',text:'你續了租約。看房的 app 偶爾還是會打開。'});}}
+  ]};
+}
+function decisionCare(g){
+  g.s.careDone++;
+  return {id:'care',title:'家人需要照顧：你要怎麼調整？',options:[
+    {label:'把盤先放一邊，時間給家裡',sub:'這一年交易會變少',act:function(g){g.s.focus='fam';g.s.pause=1;g.s.pending.push({tone:'flat',text:'你把交易先停下來，時間排給醫院和家裡。',fx:{family:2,meaning:1,work:-1}});}},
+    {label:'從帳戶拿錢請人照顧',sub:'帳戶少 40 萬左右',act:function(g){var t=Math.min(40,g.s.acct);g.s.acct-=t;g.s.peak=Math.max(g.s.acct,g.s.peak-t);addFlow(g.s,'請看護',t);g.s.pending.push({tone:'flat',text:'你從帳戶拿出 '+wan(t)+' 萬請了看護。'+(dd(g.s)>=.15?'那時帳戶正在回撤，你等於在低點賣出。':''),fx:{energy:1}});}},
+    {label:'和家人分工，申請長照資源',sub:'要花時間溝通與申請',act:function(g){
+      gamble(g,clamp(.3+g.s.stats.family*.06,.3,.8),{tone:'pos',text:'幾次很長的討論之後，家人各自認領了一些事，你不用一個人扛。',fx:{family:2}},
+        {tone:'neg',text:'分工談了好幾輪，最後大部分還是落在你身上。',fx:{energy:-2,family:-1}});}}
+  ]};
+}
+/* ================= 職業包：交易員這一行 =================
+   換職業時主要改這一區：時鐘（階段與門檻）、專屬儀表（帳戶＋回撤＋槓桿，在畫面右上）、
+   只有這一行才有的兩難、人生撞進交易。 */
+var MKT_JOBS=['prop','fund','sell','quant','broker','day','full','risk','media'];
+var INST_JOBS=['prop','fund','sell','quant','broker'];
+function leadCheck(s){if(s.lead&&!inst(s))s.lead=false;}
+function inMarket(s){return !!(s.job&&!s.job.temp&&MKT_JOBS.indexOf(s.job.setting)>=0&&!s.calm);}
+function inst(s){return !!(s.job&&!s.job.temp&&INST_JOBS.indexOf(s.job.setting)>=0);}
+function stageOf(s){
+  var n=s.mktYears||0;if(!n||!inMarket(s))return '';
+  if(s.lead)return '帶人';
+  return n<=2?'新手期':n<=5?'站穩期':'資深期';
+}
+function stageText(s){var st=stageOf(s);return st?'進市場第 '+s.mktYears+' 年・'+st:'';}
+/* 會讓「人生撞進交易」的大事 */
+var LIFEHIT={fm4:'ill',he4:'ill',fm5:'loss',ml1:'loss',dv1:'split',lv3:'split',fm2:'baby',sc4:'crash',sc1:'scam'};
+/* 時鐘：每年在市場裡就加一年；第三年有一道關卡；35 歲之後換位置開始有期限 */
+function careerClock(g,M){
+  var s=g.s,rng=g.rng;
+  leadCheck(s);
+  if(!inMarket(s))return;
+  s.mktYears=(s.mktYears||0)+1;
+  if(s.mktYears===3&&!s.flags.gate3){
+    s.flags.gate3=true;var k=s.job.setting;
+    var base=s.acct0||s.startAcct||0,gain=s.acct-(base+(s.depSum||0));
+    if(inst(s)){
+      var p=clamp(.5+s.skillBonus*6+(s.stats.work-5)*.05+(up(s.mkt)?.1:down(s.mkt)?-.12:0),.2,.85);
+      if(rng.chance(p))M.push({tone:'pos',id:'gt1',text:k==='broker'?'第三年的考核：你的客戶數終於撐得起底薪，主管開始把大戶轉給你。':k==='fund'?'第三年的考核：你推薦的幾檔被放進基金裡，研究報告開始有人引用。':'第三年的考核：你的部位額度調高了。從今天起，你一天的輸贏比以前一個月還大。',fx:{work:2,meaning:1}});
+      else{M.push({tone:'neg',id:'gt2',big:true,text:k==='broker'?'第三年的考核：客戶數一直沒起來，主管說再給你半年。':'第三年的考核沒過：你的額度被收回一半，座位也從交易室前排換到了後排。',fx:{work:-3,meaning:-2}});}
+    }else if(k==='day'||k==='full'){
+      M.push(gain<0?{tone:'neg',id:'gt3',text:'進市場滿三年，你把對帳單拉出來算：扣掉存進去的錢，帳戶比當初少了 '+wan(-gain)+' 萬。你承認這三年是在繳學費。',fx:{meaning:-1}}
+        :{tone:'pos',id:'gt4',text:'進市場滿三年，你把對帳單拉出來算：扣掉存進去的錢，帳戶多了 '+wan(gain)+' 萬。你第一次覺得這不只是運氣。',fx:{meaning:2}});
+    }
+  }
+  if(s.age>=35&&inst(s)&&!s.lead&&!s.flags.g35&&rng.chance(.45)){s.flags.g35=true;M.push({tone:'neg',id:'g35',text:'獵頭傳來的職缺，越來越多寫著「35 歲以下」。你發現換位置這件事，開始有期限了。',fx:{meaning:-1,work:-1}});}
+  if(s.lead){s.att+=.5*BAL.attCost;}
+}
+/* 帶人路口：機構裡待滿五年 */
+function decisionLead(g){
+  var s=g.s;s.leadAsked=s.age;s.leadAskN=(s.leadAskN||0)+1;
+  var opts=[
+    {label:'開始帶新人，當小主管',sub:'年終看整個團隊；自己下單的時間會變少',act:function(g){g.s.lead=true;g.s.pending.push({tone:'flat',text:'你開始帶兩個新人。第一週你發現，自己的單反而沒時間下。',fx:{work:2,hobby:-1}});}},
+    {label:'留在第一線，自己操作',sub:'專心在自己的部位上，升遷先放著',act:function(g){g.s.pending.push({tone:'flat',text:'你跟主管說，你還想自己在第一線多做幾年。',fx:{meaning:1}});}}
+  ];
+  if(s.acct>=60)opts.push({label:'出來自立，全職交易',sub:'帳戶現在 '+wan(s.acct)+' 萬；生活費從此從帳戶出',act:function(g){applyJob(g,'full');}});
+  opts.push({label:'先上主管培訓，過兩年再說',sub:'要花時間，不一定排得到',act:function(g){gamble(g,.7,{tone:'pos',text:'你報名了公司的主管培訓，學到最多的是怎麼開口講壞消息。',fx:{work:1,meaning:1}},{tone:'flat',text:'培訓名額給了別人，你排在明年。'});}});
+  return {id:'lead',title:'你在這裡待滿五年了。主管問你：要不要開始帶人？',options:opts};
+}
+/* 三個只有這一行才有的兩難（每個最多一次；執業滿一年後偶爾排進來） */
+function dlmList(s){
+  var out=[];
+  if(!s.flags.dlmFriend&&s.acct>=20&&s.age>=26)out.push('friend');
+  if(!s.flags.dlmEthic&&(inst(s)||(s.job&&(s.job.setting==='day'||s.job.setting==='full'||s.job.setting==='media'))))out.push('ethic');
+  if(!s.flags.dlmFam&&s.lifeHit&&s.age-s.lifeHit.age<=1&&(s.lifeHit.k==='ill'||s.lifeHit.k==='loss')&&s.acct>=10&&(down(s.mkt)||s.mkt.shock))out.push('fam');
+  return out;
+}
+function decisionDilemma(g){
+  var s=g.s,L=dlmList(s);if(!L.length)return null;
+  var k=L.indexOf('fam')>=0?'fam':L[Math.floor(g.rng.next()*L.length)];
+  if(k==='friend'){s.flags.dlmFriend=true;
+    return {id:'dlm',title:'大學同學拿了一筆錢來找你：「你是專業的，幫我操作。」',options:[
+      {label:'答應，幫他操作',sub:'多一份信任，也多一份責任',act:function(g){gamble(g,.45,{tone:'pos',text:'那一年行情幫忙，他的帳戶多了兩成。他逢人就說你很厲害，你反而有點不安。',fx:{friends:2}},{tone:'neg',text:'他的帳戶虧了三成。他沒有怪你，但之後的聚會，他都剛好有事。',fx:{friends:-3,meaning:-1}});}},
+      {label:'拒絕，不碰別人的錢',sub:'他可能會失望',act:function(g){g.s.pending.push({tone:'flat',text:'你說你自己的帳戶都還在學。他說「好啦」，語氣有點失望。',fx:{friends:-1}});}},
+      {label:'只分享想法，不碰他的帳戶',sub:'他自己決定、自己負責',act:function(g){gamble(g,.5,{tone:'flat',text:'他照你說的買了幾檔。賺了沒謝你，賠了也沒怪你。',fx:{}},{tone:'neg',text:'他照你說的買，剛好買在高點。之後他傳訊息問你「現在怎麼辦」，你回得很小心。',fx:{energy:-1}});}}
+    ]};}
+  if(k==='ethic'){s.flags.dlmEthic=true;var j=s.job.setting;
+    if(j==='prop'||j==='quant')return {id:'dlm',title:'你的策略回測很漂亮，但你知道裡面有過度配適。主管要你下週上線。',options:[
+      {label:'照時程上線',sub:'分潤看這一季',act:function(g){gamble(g,.4,{tone:'pos',text:'上線第一季剛好賺。你鬆了一口氣，但每天都在等它失靈。',fx:{cash:1,meaning:-1}},{tone:'neg',text:'上線之後，績效和回測完全是兩回事。檢討會上，你說不出「我早就知道」。',fx:{work:-2,meaning:-2}});}},
+      {label:'把風險講清楚，晚一季再上',sub:'主管不一定高興',act:function(g){gamble(g,.55,{tone:'pos',text:'主管聽完說：「好，那就再跑一季。」你第一次覺得被當成研究員。',fx:{work:1,meaning:2}},{tone:'neg',text:'主管說別的組都上線了，你的年終被打了一個問號。',fx:{work:-2,meaning:1}});}},
+      {label:'用小資金先試',sub:'兩邊都不得罪，也都不痛快',act:function(g){g.s.pending.push({tone:'flat',text:'你用一成的資金先上線。賺賠都不大，但你知道自己在拖時間。',fx:{}});}}
+    ]};
+    if(j==='sell'||j==='broker'||j==='fund')return {id:'dlm',title:'主管要你在客戶說明會上推一檔你自己不看好的股票。',options:[
+      {label:'照推',sub:'年終保住了',act:function(g){g.s.pending.push({tone:'neg',text:'你照著簡報講完。散會後有位阿姨來握你的手說謝謝，你那天晚上睡不著。',fx:{work:1,meaning:-2}});}},
+      {label:'說出你的看法',sub:'可能被記一筆',act:function(g){gamble(g,.45,{tone:'pos',text:'主管沒說什麼，三個月後那檔跌了，他開始在會議上問你的意見。',fx:{work:1,meaning:2}},{tone:'neg',text:'主管說你「不懂團隊合作」。那年的年終少了一截。',fx:{work:-2,cash:-1,meaning:1}});}},
+      {label:'推，但把風險講清楚',sub:'兩邊都交代一點',act:function(g){g.s.pending.push({tone:'flat',text:'你在最後一頁加了一張「風險」，講得比誰都慢。',fx:{meaning:1}});}}
+    ]};
+    return {id:'dlm',title:'投資群組裡有人傳：「明天有利多，先卡位。」看起來像內線消息。',options:[
+      {label:'跟著買一點',sub:'大家都在買',act:function(g){var s=g.s;if(g.rng.chance(.35)){g.s.pending.push({tone:'flat',text:'隔天真的漲停。你賺了錢，卻不敢跟任何人說是怎麼賺的。',fx:{meaning:-2}});}else{var t=Math.max(1,Math.round(s.acct*.06));s.acct-=t;addFlow(s,'跟消息被套',t);g.s.pending.push({tone:'neg',text:'那則消息是假的，股價隔天開低。你虧了 '+t+' 萬，也退出了那個群組。',fx:{meaning:-1}});}}},
+      {label:'不跟',sub:'錯過也沒關係',act:function(g){g.s.pending.push({tone:'flat',text:'你把訊息滑掉了。後來那檔怎麼了，你刻意沒去查。',fx:{}});}},
+      {label:'退出群組',sub:'少了一個消息來源，也少了一群人',act:function(g){g.s.pending.push({tone:'flat',text:'你按下退出群組。手機安靜了很多。',fx:{friends:-1,meaning:1}});}}
+    ]};}
+  s.flags.dlmFam=true;
+  return {id:'dlm',title:'家人在住院，盤也在崩：這一週，你守在哪裡？',options:[
+    {label:'守在螢幕前，先處理部位',sub:'帳戶保住了，家人看在眼裡',act:function(g){g.s.pending.push({tone:'neg',text:'你在病房外的走廊，用手機一筆一筆砍單。家人說：「你人在，心不在。」',fx:{family:-2,love:-1,energy:-1}});}},
+    {label:'全部平倉，去醫院',sub:'帳戶會認一筆虧損',act:function(g){var s=g.s,t=Math.max(1,Math.round(s.acct*.08));s.acct-=t;addFlow(s,'急著平倉',t);g.s.pending.push({tone:'pos',text:'你把部位全部平掉，虧了 '+t+' 萬。那一週你都在病房陪著，沒有再看盤。',fx:{family:3,meaning:1}});}},
+    {label:'設好停損就走，盤交給它',sub:'跳空的話，停損不一定守得住',act:function(g){var s=g.s;if(g.rng.chance(.5)){g.s.pending.push({tone:'flat',text:'停損剛好守住。你在醫院和公司之間來回，那一週很長。',fx:{family:1}});}else{var t=Math.max(1,Math.round(s.acct*.12));s.acct-=t;addFlow(s,'跳空停損',t);g.s.pending.push({tone:'neg',text:'隔天跳空開低，停損直接被跳過去，虧了 '+t+' 萬。你在病床旁邊看到成交回報。',fx:{family:1,meaning:-1}});}}}
+  ]};
+}
+
+/* 交往滿兩年的路口：結婚、一起住、分開 */
+function decisionMarry(g){
+  var s=g.s;s.marryAsked=s.age;
+  var opts=[
+    {label:'結婚',sub:'要辦婚禮、兩家人會變一家人',act:function(g){var s=g.s;s.married=true;s.marriedAge=s.age;s.seen.lv4=(s.seen.lv4||0)+1;var pt=payNeed(s,2,'手上的現金不夠','婚禮');s.pending.push({tone:'pos',text:(s.flags.divorced?'你再婚了。這一次的婚禮很小，你們只請了最親的人。':'你們結婚了。籌備婚禮那幾個月，你很少好好看盤。')+(pt?' '+pt:''),fx:{love:2,family:2}});s.att+=BAL.attCost;}},
+    {label:'不結婚，但一起住',sub:'在一起，不一定要一張紙',act:function(g){g.s.flags.cohabit=true;g.s.pending.push({tone:'pos',text:'你們搬到一起住。家人問什麼時候結婚，你們說：「現在這樣很好。」',fx:{love:2,family:-1}});}},
+    {label:'分開',sub:'各自走下去',act:function(g){g.s.partner=false;g.s.flags.cohabit=false;g.s.pending.push({tone:'neg',text:'你們好好談過之後，決定分開。最後一次見面，你們都沒有哭。',fx:{love:-3,meaning:1}});}}
+  ];
+  if(!s.flags.cohabit)opts.splice(2,0,{label:'再等等',sub:'過幾年再說',act:function(g){g.s.pending.push({tone:'flat',text:'你們都覺得還不急，這件事先放著。'});}});
+  return {id:'marry',title:s.flags.divorced?'你們在一起好幾年了。要再走一次婚姻嗎？':'你們在一起兩年多了。接下來呢？',options:opts};
+}
+/* 主動離場：帳戶夠撐生活，就可以選擇退休 */
+function decisionRetire(g){
+  var s=g.s,yrs=Math.floor(s.acct/(20+(s.house?5:0)));
+  return {id:'retire',title:'帳戶有 '+wan(s.acct)+' 萬，大約夠付 '+yrs+' 年的生活費。你想退休嗎？',options:[
+    {label:'退休，錢換成保守的配置',sub:'不再看盤；帳戶只跟著大盤小幅起伏，生活費從帳戶出',act:function(g){g.s.job={setting:'retired',years:0,temp:false};g.s.calm=true;g.s.lev=0;if(g.s.focus==='mkt')g.s.focus='body';g.s.pending.push({tone:'pos',text:'你交出了最後一張單。第一個沒有開盤的早上，你不知道該做什麼。',fx:{meaning:1,energy:2,work:-2}});}},
+    {label:'退休，但留一部分自己交易',sub:'不再上班，交易照舊；生活費從帳戶出',act:function(g){g.s.job={setting:'retired',years:0,temp:false};g.s.pending.push({tone:'flat',text:'你不再上班，但每天早上還是會打開看盤軟體。',fx:{energy:1}});}},
+    {label:'還不想退休',sub:'再做幾年',act:function(g){g.s.pending.push({tone:'flat',text:'你把退休的念頭往後放。也許再幾年吧。'});}}
+  ]};
+}
+function decisionCareer(g){
+  var s=g.s,k=s.job&&s.job.setting,opts=[];
+  opts.push({label:'留在這裡，把手上的事做深',sub:'不換跑道，也不是不動',act:function(g){g.s.skillBonus=Math.min(.04,g.s.skillBonus+.01);g.s.pending.push({tone:'flat',text:'你決定留下，把力氣放在自己最熟的那一塊。',fx:{work:1,meaning:1}});}});
+  if(k==='fund'&&s.fundRole==='research')opts.push({label:'爭取當基金經理人',sub:'要拿出研究成績，不一定輪得到你',act:function(g){
+    gamble(g,.45,{tone:'pos',text:'你升為基金經理人。從今天起，你的名字排在一張每天更新的排名表上。',fx:{work:3,meaning:1}},{tone:'neg',text:'這次的位子給了別人。',fx:{work:-2}},function(g){g.s.fundRole='pm';});}});
+  opts.push({label:'換到市場裡的另一個位置',sub:'要重新應徵，不一定錄取',act:function(g){return {followup:jobDecision(g,'fin','換位置：你想投哪裡？')};}});
+  if(k!=='full'&&s.acct>=30)opts.push({label:'辭職，全職交易',sub:'帳戶現在 '+wan(s.acct)+' 萬；生活費從帳戶出',act:function(g){applyJob(g,'full');}});
+  if(k==='full'||k==='day')opts.push({label:'報名 prop firm 的資金挑戰',sub:'付挑戰費，達標才拿得到公司的資金帳戶；多數人過不了',act:function(g){
+    gamble(g,.14,{tone:'pos',text:'你通過挑戰，拿到一個資金帳戶。第一次出金時，你把截圖存了起來。',fx:{work:2,meaning:1,cash:1}},
+      {tone:'neg',text:'挑戰費付了，帳戶在第幾天就碰到回撤上限，挑戰結束。',fx:{cash:-1,meaning:-1}});}});
+  opts=opts.concat(levDecisionOpts(s));
+  if(s.lev>0)opts.push({label:'把槓桿關掉，只做現股',sub:'賺得慢一點，睡得好一點',act:function(g){g.s.lev=0;g.s.pending.push({tone:'flat',text:'你把融資和期貨帳戶都關了。',fx:{energy:1}});}});
+  opts.push({label:'離開市場，去做別的工作',sub:'下一步會再選要去哪裡',act:function(g){return {followup:jobDecision(g,'exit','離開市場：你想去哪裡？')};}});
+  return {id:'career',title:'路口：接下來幾年，你想怎麼走？',options:opts};
+}
+
+/* ---------- 反思題（只問、不評論、不打分；題目依這一局的狀態挑） ---------- */
+function firstChoice(s){var c=s.choices[0];return c?c.label:null;}
+var REFLECT={
+  1:{label:'剛畢業',qs:function(s){return ['還沒進場之前，你想像中的交易員是什麼樣子？','你身邊有沒有一個在市場裡待很久的人？他身上有什麼是你想靠近的？'];}},
+  2:{label:function(s){return s.everRealJob?'第一份工作':'還在找位置';},qs:function(s){
+    return s.everRealJob
+      ?['這份工作裡，有沒有一個時刻讓你覺得「這就是我想做的」，或「這不是我要的」？','下班以後，你還會一直想著帳戶的數字嗎？']
+      :['這幾年一直沒有固定下來，是什麼讓你撐住？','如果沒有人在看，你現在最想試的是什麼？'];}},
+  3:{label:'30 歲',qs:function(s){
+    var c=firstChoice(s);
+    return [c?'23 歲那年你選了「'+c+'」。現在回頭看，那時候你最在意的是什麼？':'回頭看 23 歲的自己，那時候你最在意的是什麼？','到現在，有哪一筆交易或哪一個決定，你還常常想起來？'];}},
+  4:{label:'35 歲',qs:function(s){return ['帳戶跌得最多的那一年，有誰知道？','現在跟誰在一起的時候，你最不會去想股票？'];}},
+  5:{label:'40 歲',qs:function(s){return ['回頭看，哪一次大事，你最希望當時有人在旁邊？','如果要留一句話給 23 歲剛進場的自己，會是什麼？'];}},
+  6:{label:'45 歲',qs:function(s){return ['如果明天就不能再交易了，你最捨不得的是什麼？','這幾年，誰陪你度過最難的那一段？'];}},
+  7:{label:'50 歲',qs:function(s){return ['你現在最想多花時間在哪一件事上？','帳戶的數字，和你的人生過得好不好，現在對你來說還是同一件事嗎？'];}},
+  8:{label:'55 歲',qs:function(s){return ['你希望別人怎麼記得你這個人，而不是你賺了多少？','還有哪一件事，你想在退休前做完？'];}},
+  9:{label:'60 歲',qs:function(s){return ['回頭看，哪一次大事，你最希望當時有人在旁邊？','如果要留一句話給 23 歲剛進場的自己，會是什麼？'];}},
+  dbl:{label:'壞事撞在同一年',qs:function(s){return ['這一年是哪幾件事剛好撞在一起，才讓它這麼難熬？','如果能回到這一年之前，先做好一件準備，你會準備什麼？'];}}
+};
+function dueReflections(g,final){
+  var s=g.s,out=[];
+  var conds={
+    1:function(){return true;},
+    2:function(){return s.phase==='work'&&((s.job&&!s.job.temp&&s.job.years>=1)||(s.age>=28&&!s.everRealJob));},
+    3:function(){return s.age>=30;},
+    4:function(){return s.age>=35;},
+    5:function(){return s.age>=40;},
+    6:function(){return s.age>=45;},
+    7:function(){return s.age>=50;},
+    8:function(){return s.age>=55;},
+    9:function(){return s.age>=60;},
+    dbl:function(){return s.dblNow;}
+  };
+  ['dbl',1,2,3,4,5,6,7,8,9].forEach(function(n){if(!s.rdone[n]&&conds[n]())out.push(n);});
+  if(!final&&out.length>1)out=out.slice(0,1);
+  return out.map(function(n){
+    s.rdone[n]=true;
+    var R=REFLECT[n];
+    var label=typeof R.label==='function'?R.label(s):R.label;
+    return {node:n,label:label,q:g.rng.pick(R.qs(s))};
+  });
+}
+
+/* ---------- 年度推進 ---------- */
+/* 路口的選項每次打亂，不讓排列順序暗示哪個是預設 */
+function shuffleDecision(g,d){
+  if(!d||!d.options||d.options.length<2)return d;
+  var a=d.options;for(var i=a.length-1;i>0;i--){var j=Math.floor(g.rng.next()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}
+  return d;
+}
+function pickDecision(g){
+  var s=g.s;
+  if(s.age>=END_AGE)return null;
+  if(s.phase==='start')return decisionPath(g);
+  if(!s.job||s.job.temp)return jobDecision(g,'fin');
+  var n=s.needs.shift();
+  /* 排進來的選擇，到這一年還成立才出現 */
+  while(n&&((n==='dd'&&dd(s)<.25)||(n==='tell'&&s.lastR>-.2)||(n==='house'&&s.house)))n=s.needs.shift();
+  if(n==='care')return decisionCare(g);
+  if(n==='dd')return decisionDD(g);
+  if(n==='tell')return decisionTell(g);
+  if(n==='win')return decisionWin(g);
+  if(n==='house')return decisionHouse(g);
+  if(n==='career')return decisionCareer(g);
+  if(n==='lead'){if(inst(s)&&!s.lead)return decisionLead(g);n=null;}
+  if(n==='dlm'){var dd_=decisionDilemma(g);if(dd_)return dd_;n=null;}
+  if(n==='retire')return decisionRetire(g);
+  if(n==='marry'){if(s.partner&&!s.married)return decisionMarry(g);n=null;}
+  if([27,31,35,38].indexOf(s.age)>=0&&s.workYears>=2&&s.job&&s.job.setting!=='retired')return decisionCareer(g);
+  return null;
+}
+function queueNeeds(g){
+  var s=g.s,rng=g.rng;
+  if(dd(s)>=.3&&!s.ddOpen&&s.acct>5){s.ddOpen=true;s.needs.push('dd');}
+  if(dd(s)<.1)s.ddOpen=false;
+  if(s.lastR<=-.3&&!s.told&&!s.hidden&&!s.flags.tellAsked&&(s.partner||s.age>=27)){s.flags.tellAsked=true;s.needs.push('tell');}
+  if(!s.winAsked&&s.acct>=Math.max(150,s.startAcct*4))s.needs.push('win');
+  if(!s.houseAsked&&s.age>=29&&s.age<=50&&(s.married||s.age>=31)&&!s.house&&!s.houseQueued&&s.acct>=housePrice(s)*.2&&rng.chance(.5)){s.houseQueued=true;s.needs.push('house');}
+  /* 交往滿兩年問一次；選了一起住或再等等，五年後再問一次 */
+  if(s.partner&&!s.married&&s.age-s.partnerAge>=2&&s.age<=50&&(!s.marryAsked||(s.age-s.marryAsked>=5&&(s.marryAskN||0)<2))&&s.needs.indexOf('marry')<0){s.marryAskN=(s.marryAskN||0)+1;s.marryAsked=s.age;s.needs.push('marry');}
+  /* 職業包：帶人路口、這一行的兩難 */
+  if(inst(s)&&(s.mktYears||0)>=5&&!s.lead&&(s.leadAskN||0)<2&&s.age-(s.leadAsked||0)>=4&&s.needs.indexOf('lead')<0)s.needs.push('lead');
+  if((s.mktYears||0)>=1&&!s.calm&&s.needs.indexOf('dlm')<0&&dlmList(s).length&&(dlmList(s).indexOf('fam')>=0||rng.chance(.35)))s.needs.push('dlm');
+  /* 主動離場：每 5 年問一次 */
+  if((!s.job||s.job.setting!=='retired')&&s.age>=35&&s.age<=38&&(s.age-(s.retireAsked||0))>=5&&s.acct>=Math.max(500,(65-s.age)*20)){s.retireAsked=s.age;s.needs.push('retire');}
+  /* 被迫離場：身體撐不住，不再盯盤 */
+  s.lowHealthYears=s.stats.energy<=1?(s.lowHealthYears||0)+1:0;
+  if(!s.calm&&s.age>=35&&s.lowHealthYears>=2&&rng.chance(.3)){s.calm=true;s.lev=0;if(s.focus==='mkt')s.focus='body';s.nowMsgs.push({tone:'neg',text:'身體撐不住了。你把帳戶換成保守的配置，決定不再每天盯盤。',fx:{meaning:-1,work:-1},big:true});}
+  /* （上面這行改成當年顯示） */
+  /* 溫和的負債收尾：談好分期，幾年後還完；家人有可能先接住 */
+  s.debtYears=s.debt?(s.debtYears||0)+1:0;
+  if(s.debt&&!s.debtPlan&&s.debtYears>=2&&s.acct<5&&s.stats.cash<=1){s.debtPlan=s.age;s.nowMsgs.push({tone:'neg',text:'你和銀行談好分期，每個月從收入固定還一筆。之後幾年，生活會被壓得很緊。',fx:{meaning:-1},big:true});}
+  if(s.debt&&s.debtPlan&&s.stats.family>=7&&!s.flags.familyBail&&rng.chance(.25)){s.flags.familyBail=true;s.debt=false;s.debtPlan=0;s.debtAmt=0;s.nowMsgs.push({tone:'pos',text:'爸媽說：「先拿去用，不急著還。」你收下了，心裡很複雜。',fx:{family:1,meaning:-1}});}
+  if(s.debt&&s.debtPlan&&s.age-s.debtPlan>=4){s.debt=false;s.debtPlan=0;s.debtAmt=0;s.nowMsgs.push({tone:'pos',text:'最後一期繳完了。你把還款提醒從手機刪掉，坐了很久。',fx:{meaning:2,energy:1}});}
+  /* 連續壞年又沒人接住：下一年更容易下重手 */
+  if(s.lastNeg>=2&&supportOf(s)<=4)s.tilt=Math.min(3,s.tilt+1);
+  /* 隱瞞的虧損，會以「被發現」的方式爆開；沒現金、有負債時更快 */
+  if(s.hidden&&rng.chance(.35+(s.stats.cash<=1?.15:0)+(s.debt?.1:0))){
+    s.hidden=false;s.told=true;
+    s.pending.push({tone:'neg',text:(s.debt?(s.partner?'伴侶':'家人')+'在桌上看到一張催繳通知。':(s.partner?'伴侶':'家人')+'無意間看到你的對帳單。')+'那天晚上你們談到很晚，比起虧損，對方更在意的是你瞞了這麼久。',fx:s.partner?{love:-4,meaning:-1}:{family:-4,meaning:-1}});
+  }
+}
+function startGame(seed,bgOverride,market,mode){
+  var rng=makeRng(seed);
+  var bg=bgOverride||makeBackground(rng);
+  var mk=market||makeMarket(rng,mode||'random');
+  return {seed:seed,rng:rng,market:mk,s:newState(bg),started:false,turn:null,done:false};
+}
+function reroll(g){g.s=newState(makeBackground(g.rng));g.started=false;return g;}
+function nextTurn(g){
+  var s=g.s,rng=g.rng;
+  if(g.started)s.age++;else g.started=true;
+  s.mkt=g.market.years[s.age-START_AGE];
+  /* 去年選的重心，作用在今年（變化寫出來，雷達才看得出原因） */
+  var f=s.focus,st0={};STAT_KEYS.forEach(function(k){st0[k]=s.stats[k];});
+  if(f==='mkt'){if(rng.chance(.35))fxApply(s,{work:1},true);if(rng.chance(.45))fxApply(s,{energy:-1},true);if(rng.chance(.4))fxApply(s,s.partner?{love:-1}:{family:-1},true);if(rng.chance(.4))fxApply(s,{hobby:-1},true);}
+  if(f==='fam')fxApply(s,s.partner?{love:1,family:1}:{family:1,friends:1},true);
+  if(f==='body')fxApply(s,{energy:2},true);
+  if(f==='learn'){s.skillBonus=Math.min(.04,s.skillBonus+.008);fxApply(s,{meaning:1},true);}
+  if(f==='hobby'){fxApply(s,{hobby:2},true);if(rng.chance(.5))fxApply(s,{friends:1},true);s.stats.cash=Math.max(0,s.stats.cash-1);}
+  var fch=[],LBL={energy:'健康',work:'工作',cash:'財務',love:'感情',family:'家庭',friends:'朋友',hobby:'興趣',meaning:'意義感'};
+  STAT_KEYS.forEach(function(k){var d=s.stats[k]-st0[k];if(d)fch.push(LBL[k]+(d>0?' +':' ')+d);});
+  var MK=[],M=[];s.focusShown=s.focusShown||false;
+  marketTick(g,MK);s.focusShownNow=fch.length>0;
+  if(fch.length&&s.phase==='work'&&(f!==s.lastFocus||!s.focusShown||s.focusRand))MK.push({tone:'flat',kind:'focus',text:(s.focusRand?'跳過的年份隨機抽到：':'')+'重心放在'+(f==='fam'&&!s.partner?'家人':FOCUS[f])+'：'+fch.join('、')+'。'});
+  s.pending.splice(0).forEach(function(e){M.push(e);});
+  if(s.phase==='work'){workTick(g,M);careerClock(g,M);livingTick(g,M);}
+  while(M.length>3){s.pending.unshift(M.pop());}
+  var n=rng.weighted([1,2,3],function(x){return {1:.3,2:.45,3:.25}[x];});
+  n=Math.min(3,Math.max(n,M.length));
+  var evs=M.map(function(e){return {id:e.id||'sys',tone:e.tone,text:e.text,fx:e.fx,life:e.life};});
+  var guard=0;
+  while(evs.length<n&&guard++<20){
+    var e=pickEvent(g,evs);
+    if(!e)break;
+    evs.push(materialize(g,e));
+  }
+  if(evs.length===0)evs.push(materialize(g,pickEvent(g,evs)||SYSTEM_NEG_FALLBACK));
+  var negThis=0,lifeNeg=false;
+  MK.forEach(function(e){fxApply(s,e.fx);});
+  evs.forEach(function(e){
+    var fx=e.fx;
+    /* 支持夠多（7 以上）：生活難關的傷害少一點，但難關本身照樣發生 */
+    if(fx&&e.tone==='neg'&&e.life&&supportOf(s)>=6.5){fx={};for(var q in e.fx)fx[q]=e.fx[q]<0?e.fx[q]+1:e.fx[q];}
+    fxApply(s,fx);
+    s[e.tone]++;
+    if(e.tone==='neg'){negThis++;if(e.life||/帳戶賣掉|信貸|裁員|名單|撤換|額度被收/.test(e.text))lifeNeg=true;}
+  });
+  s.lastNeg=negThis;
+  evs.forEach(function(e){if(LIFEHIT[e.id])s.lifeHit={age:s.age,k:LIFEHIT[e.id],used:false};});
+  /* 雙殺年：行情差、帳戶在跌、生活或工作同一年出事 */
+  s.dblNow=false;
+  if((down(s.mkt)||s.mkt.shock)&&s.lastR<=-.1&&lifeNeg){
+    s.dbl++;s.dblNow=true;
+    MK.push({tone:'neg',kind:'dbl',text:['這一年，行情、帳戶和生活的難關，撞在同一年。','又是一個壞事全部擠在一起的年份。','行情在跌、帳戶在跌，家裡也出事了。'][(s.dbl-1)%3]});
+  }
+  if(s.yrStart>=1||s.acct>=1){
+    MK.splice(1,0,{tone:s.lastR>.05?'pos':s.lastR<-.05?'neg':'flat',kind:'acctline',text:'__ACCT__'});
+  }
+  workYearEnd(g);
+  STAT_KEYS.forEach(function(k){
+    if(k==='cash')return;
+    /* 離中間越遠，越容易往回落：高峰和谷底都留得住一陣子，但不會一直卡在頂端 */
+    if(rng.chance(BAL.regress+.08*Math.abs(s.stats[k]-5))){var v=s.stats[k];if(v>5)s.stats[k]=v-1;else if(v<5)s.stats[k]=v+1;}
+  });
+  if(f!==s.lastFocus&&fch.length)s.focusShown=true;s.lastFocus=f;
+  s.lastIds={};evs.forEach(function(e){if(e.id)s.lastIds[e.id]=1;});
+  s.curve.push({age:s.age,acct:Math.round(s.acct),dbl:s.dblNow});
+  queueNeeds(g);
+  /* 年底結算時發生的事，算在這一年 */
+  s.nowMsgs.splice(0).forEach(function(m){fxApply(s,m.fx);s[m.tone]++;evs.push({id:'sys',tone:m.tone,text:m.text,big:m.big});});
+  /* 同一年完全一樣的句子只留一次 */
+  var seenTxt={};evs=evs.filter(function(e){if(seenTxt[e.text])return false;seenTxt[e.text]=1;return true;});
+  var final=s.age>=END_AGE;
+  var reflections=dueReflections(g,final);
+  var decision=shuffleDecision(g,pickDecision(g));
+  MK.forEach(function(e){if(e.kind==='acctline')e.text=acctLine(s);});
+  var rd=radar(s),rdPrev=s.radarPrev;s.radarPrev=rd;
+  /* 大事＝會改變人生走向的事；中等的事（交往、車禍、借錢、新興趣）只進十年回顧，不標大事、不讓快轉停下 */
+  var BIG=['sc4','sc3','lv3','lv4','lv10','fm2','fm4','fm5','he4','sc1','z1','z5','dv1','ml1','ml2','ml5','ml6','ml9'];
+  var MID=['lv1','fr3','fm6','z7','h1','h2','h3','sg8','z6','sg12','sg9'];
+  var BIGRE=/裁員|撤換|額度被收|代沖銷|不續聘|離婚|過世/;
+  function isBig(e){return e.big||BIG.indexOf(e.id)>=0||BIGRE.test(e.text);}
+  var dblBig=s.dblNow&&(s.dbl===1||dd(s)>=.35);
+  var forcedMK=MK.some(function(e){return /代沖銷|補錢|歸零|倒欠/.test(e.text);});
+  var big=dblBig||evs.some(isBig)||forcedMK||(s.lastR<=-.25&&!s.flags.firstLoss&&!s.calm&&s.yrStart+s.yrDep>=5);
+  /* 跳的時候：難關一定停；好事也會停，但機率低一點（由畫面決定要不要停） */
+  /* 第一次大虧（一年 -25% 以上）一定算難關：交易員二十幾歲最常見的那一刀 */
+  var firstLoss=s.lastR<=-.25&&!s.flags.firstLoss&&!s.calm&&s.yrStart+s.yrDep>=5;if(firstLoss)s.flags.firstLoss=s.age;
+  var hard=firstLoss||dblBig||forcedMK||evs.some(function(e){return isBig(e)&&e.tone==='neg';});
+  if(hard)s.lastHardAge=s.age;
+  var GOOD=['fm2','lv1','z6','z7','sg3','sg12','h1','h2','h3','z8'];
+  var good=!hard&&(evs.some(function(e){return e.tone==='pos'&&(isBig(e)||GOOD.indexOf(e.id)>=0);})||s.lastR>=.4);
+  var bigList=evs.filter(function(e){return isBig(e)||MID.indexOf(e.id)>=0;}).map(function(e){return e.text;});
+  if(firstLoss)bigList.unshift('第一次大虧：帳戶這一年 '+fmtR(s.lastR)+'。');
+  if(dblBig)bigList.unshift('行情和生活一起往下：'+(s.lastR<0?'帳戶這一年 '+fmtR(s.lastR):'帳戶離高點 -'+pct(dd(s))+'%')+'，生活也在出事。');
+  if(big){var dk=Math.floor(s.age/10);s.decBig[dk]=(s.decBig[dk]||0)+1;}
+  var recap=null;
+  if(s.age%10===0&&s.age>START_AGE){
+    var from=s.age-10,ys=s.log.filter(function(y){return y.age>=from&&y.age<s.age;});
+    var pv=s.log.filter(function(y){return y.age===from-1;})[0];
+    if(ys.length){recap={label:(from===20?'23 到 29':from+' 到 '+(s.age-1))+' 歲',radarFrom:pv?pv.radar:(s.radar0||ys[0].radar),radarTo:ys[ys.length-1].radar,
+      items:ys.reduce(function(a,y){(y.bigList||[]).forEach(function(t){a.push({age:y.age,text:t});});return a;},[]),dbl:ys.filter(function(y){return y.dbl;}).length,
+      acctFrom:pv?pv.acct:ys[0].acct,acctTo:ys[ys.length-1].acct,acctPeak:Math.max.apply(null,ys.map(function(y){return y.acct;}))};}
+  }
+  var turn={stage:stageText(s),recap:recap,big:big,hard:hard,good:good,radar:rd,radarPrev:rdPrev,age:s.age,year:s.mkt.year||null,regime:REG[s.mkt.k].n,status:statusText(s),market:MK,events:evs,reflections:reflections,decision:decision,last:final,words:statWords(s),acct:acctText(s),dbl:s.dblNow};
+  s.log.push({stage:stageText(s),focusRand:!!s.focusRand,hard:hard,bigList:bigList,radar:rd,age:s.age,year:s.mkt.year||null,regime:REG[s.mkt.k].n,status:turn.status,acct:Math.round(s.acct),r:s.lastR,focus:s.focus,dbl:s.dblNow,
+    market:MK.map(function(e){return {tone:e.tone,text:e.text};}),events:evs.map(function(e){return {tone:e.tone,text:e.text};})});
+  g.turn=turn;
+  if(final)g.done=true;
+  return turn;
+}
+function setFocus(g,f){if(FOCUS[f]&&!(f==='mkt'&&g.s.calm)){g.s.focus=f;g.s.focusRand=false;}}
+/* 跳過的年份沒辦法自己選，重心隨機抽 */
+function randomFocus(g){var ks=Object.keys(FOCUS).filter(function(k){return !(k==='mkt'&&g.s.calm);});g.s.focus=ks[Math.floor(Math.random()*ks.length)];g.s.focusRand=true;}
+function recordReflection(g,r,text,auto){
+  g.s.reflections.push({node:r.node,age:g.s.age,label:r.label,q:r.q,a:(text||'').trim(),auto:!!auto});
+}
+function choose(g,idx,auto){
+  var s=g.s,d=g.turn.decision,o=d.options[idx];
+  s.choices.push({age:s.age,title:d.title,label:o.label,auto:!!auto});
+  var before=s.pending.length;
+  var r=o.act(g)||null;
+  if(r&&r.followup){g.turn.decision=shuffleDecision(g,r.followup);return {followup:r.followup,choice:o.label};}
+  g.turn.decision=null;
+  var res=s.pending.splice(before);
+  var log=s.log[s.log.length-1];
+  res.forEach(function(e){
+    fxApply(s,e.fx);
+    s[e.tone]++;
+    if(e.tone==='neg')s.lastNeg++;
+    if(log)log.events.push({tone:e.tone,text:e.text});
+  });
+  var st=statusText(s);
+  if(log){log.status=st;log.acct=Math.round(s.acct);}
+  if(s.curve.length)s.curve[s.curve.length-1].acct=Math.round(s.acct);
+  g.turn.status=st;g.turn.words=statWords(s);g.turn.acct=acctText(s);
+  g.turn.radar=radar(s);s.radarPrev=g.turn.radar;if(log)log.radar=g.turn.radar;
+  /* 選完帶出大難關（例如額度被收、被裁）：這一年也算大難關 */
+  var hardNow=res.some(function(e){return e.big||(e.tone==='neg'&&BIGRE_G.test(e.text));});
+  if(hardNow){g.turn.hard=true;s.lastHardAge=s.age;if(log){log.hard=true;log.bigList=(log.bigList||[]).concat(res.filter(function(e){return e.tone==='neg';}).map(function(e){return e.text;}));}}
+  var al=acctLine(s);g.turn.market.forEach(function(e){if(e.kind==='acctline')e.text=al;});
+  if(log)log.market.forEach(function(e){if(/^你的帳戶：年初/.test(e.text))e.text=al;});
+  g.turn.acctLine=al;
+  return {hard:hardNow,acctLine:g.turn.acctLine,radar:g.turn.radar,results:res.map(function(e){return {tone:e.tone,text:e.text};}),status:st,words:g.turn.words,acct:g.turn.acct,choice:o.label};
+}
+function summary(g){
+  var s=g.s;
+  return {radar0:s.radar0,radar:radar(s),status:statusText(s),counts:{pos:s.pos,flat:s.flat,neg:s.neg},dbl:s.dbl,acct:Math.round(s.acct),maxAcct:Math.round(s.maxAcct),maxDD:pct(s.maxDD),debt:s.debt,
+    setting:s.job?s.job.setting:null,words:statWords(s),curve:s.curve.slice(),mode:g.market.mode,startYear:g.market.startYear};
+}
+/* 讓一局自己走完（同梯四人、自動模式用） */
+function autoPlay(g){
+  var guard=0;
+  while(!g.done&&guard++<70){
+    nextTurn(g);
+    var k=0;
+    while(g.turn.decision&&k++<4){
+      var r=choose(g,g.rng.int(g.turn.decision.options.length));
+      if(!(r&&r.followup))break;
+    }
+  }
+  return g;
+}
+var PEER_NAMES=['阿哲','小婷','志明','佳穎','冠宇','怡君','柏翰','雅婷','俊傑','思妤'];
+function shortLine(t){t=String(t||'').split('。')[0];return t.length>34?t.slice(0,33)+'…':t;}
+/* 首頁跑馬燈：幾個隨機人生裡的難關 */
+function sampleLines(n,seed){
+  var out=[];
+  for(var i=0;i<n;i++){
+    var h=startGame(((seed||Date.now())+i*7919)>>>0);autoPlay(h);
+    var ys=h.s.log.filter(function(y){return y.hard;});
+    if(!ys.length)continue;
+    var y=ys[Math.floor(h.rng.next()*ys.length)],t=(y.bigList&&y.bigList[0])||'';
+    out.push({name:PEER_NAMES[i%PEER_NAMES.length],age:y.age,r:y.r,acct:y.acct,ev:shortLine(t)});
+  }
+  return out;
+}
+/* 同一年入行、同一個市場的另外四個人（借《80億分之1》同一秒出生的四個人） */
+function cohort(g,n){
+  var out=[];
+  for(var i=1;i<=n;i++){
+    var h=startGame(((g.seed*31)^(i*2654435761))>>>0,null,g.market);
+    autoPlay(h);
+    var s=h.s,sm=summary(h);
+    out.push({name:PEER_NAMES[((g.seed>>>0)+i*3)%PEER_NAMES.length],bg:s.bg.major.t+'，'+s.bg.city.n,first:firstChoice(s)||'—',end:sm.status,acct:sm.acct,maxDD:sm.maxDD,dbl:sm.dbl,
+      tl:s.log.map(function(y){var t=(y.bigList&&y.bigList[0])||((y.events||[]).filter(function(e){return e.tone!=='flat';})[0]||{}).text||'';
+        return {age:y.age,acct:y.acct,r:y.r,hard:y.hard,job:String(y.status||'').split('・')[0],ev:shortLine(t)};})});
+  }
+  return out;
+}
+
+/* ---------- 資料來源：數字只放在這裡，遊戲事件不直接引用 ---------- */
+var SOURCES=[
+  {id:'S1',num:'台灣全市場資料：散戶整體每年落後市場約 3.8 個百分點，損失約佔 GDP 2.2%',src:'Barber, Lee, Liu & Odean (2009), Review of Financial Studies',url:'https://ideas.repec.org/a/oup/rfinst/v22y2009i2p609-632.html'},
+  {id:'S2',num:'台灣當沖客整體在研究的 15 年裡每年都虧，多數人虧了還繼續做',src:'Barber, Lee, Liu & Odean, Do Day Traders Rationally Learn About Their Ability?（工作論文）',url:'https://faculty.haas.berkeley.edu/odean/papers/day%20traders/day%20trading%20and%20learning%20110217.pdf'},
+  {id:'S3',num:'活躍交易人在離婚前後交易報酬變差，壓力解除後恢復（芬蘭資料）',src:'Grant, Kalev, Subrahmanyam & Westerholm, Journal of Banking and Finance；雪梨大學摘要',url:'https://sbi.sydney.edu.au/trading-around-divorce/'},
+  {id:'S4',num:'避險基金經理人在結婚、離婚前後與之後兩年，超額報酬都明顯變低；工作論文版的數字是結婚期間年化少 8.5 個百分點、離婚 7.39 個百分點（結婚比離婚還多）',src:'Lu, Ray & Teo (2016), Limited attention, marital events and hedge funds, Journal of Financial Economics 122(3)；新加坡管理大學摘要',url:'https://ink.library.smu.edu.sg/lkcsb_research/5073'},
+  {id:'S5',num:'基金經理人喪親後變得更保守，績效下降',src:'Liu, Shu, Sulaeman & Yeung (2023), Review of Finance',url:'https://revfin.org/?p=3058'},
+  {id:'S6',num:'交易員的皮質醇隨市場波動上升；長期偏高後反而不敢冒險',src:'Coates & Herbert (2008), PNAS；劍橋大學後續研究',url:'https://pubmed.ncbi.nlm.nih.gov/18413617/'},
+  {id:'S7',num:'股市單日大跌後，焦慮、恐慌相關住院增加（加州 1983–2011）',src:'Engelberg & Parsons, Worrying about the Stock Market',url:'https://alphaarchitect.com/2016/02/06/can-a-brutal-stock-market-make-you-physically-sick/'},
+  {id:'S8',num:'早上虧損的期貨交易員，下午會冒更大的風險（打平效應）',src:'Coval & Shumway (2005), Journal of Finance；CFA Digest 摘要',url:'https://rpc.cfainstitute.org/-/media/documents/article/cfa-digest/2005/dig-v35-n4-1780-pdf.pdf'},
+  {id:'S9',num:'prop firm 挑戰：約 14% 通過，約 7% 拿到出金',src:'Finance Magnates 引述 FPFX Tech（業者數字，非稽核）',url:'https://financemagnates.com/forex/analysis/exclusive-only-7-of-300000-prop-trading-accounts-achieved-payouts'},
+  {id:'S10',num:'四貸同堂：還沒到斷頭，只要要還本付息、手上的錢不夠，就得賣股',src:'聯合報 2026/8/4',url:'https://udn.com/news/story/7239/9669197'},
+  {id:'S11',num:'2018/2/6 選擇權事件：有交易人本金 580 萬，被代沖銷後負債 5000 多萬，房子被查封',src:'風傳媒 2018/9/30',url:'https://www.storm.mg/article/511716'},
+  {id:'S12',num:'2026/7/29 台股重挫，上市櫃融資單日減少約 521 億',src:'聯合報 2026/7/30',url:'https://udn.com/news/story/7251/9659286'},
+  {id:'S13',num:'投信經理人用人頭戶跟單，金管會命令解職、開罰',src:'中央社 2024/1/18',url:'https://www.cna.com.tw/news/afe/202401180322.aspx'},
+  {id:'S14',num:'投信研究員年薪約 100–150 萬，資淺基金經理人約 200 萬；量化公司、小型交易室搶人',src:'聯合報（業界說法，非官方薪資調查）',url:'https://udn.com/news/story/7239/9525168'},
+  {id:'S15',num:'交易員過了 35 歲被裁，很難再進大行',src:'eFinancialCareers（業界說法）',url:'https://www.efinancialcareers.com/news/2016/03/life-after-trading-2'},
+  {id:'參考',num:'設計參考：《80億分之1》（1 in 8 Billion）',src:'Jin’s Earth 的網頁人生模擬（2026）：選擇哪個世界、每年選重心、同一秒出生的另外四個人、在幾個年齡停下來提問、最後對這個人說一句話。本遊戲借了這些做法（還有快轉、只在大事停下），縮小到台灣、交易員、23 到 60 歲',url:'https://1in8b.life/'}
+];
+var NOTES=[
+  '這是模擬，不是預測，也不是在測驗你適不適合交易。同樣的選擇在現實裡可能有很不一樣的結果。',
+  '起點背景是隨機抽的情境，不代表任何人的真實處境。',
+  '「真實的台股」模式只借用每一年是哪一種行情（多頭、空頭、崩跌、年內急跌）；2026 年之後沒有歷史，改成模擬的行情。漲跌幅、你的帳戶、錄取、裁員的機率，全都是遊戲設計的權重，不是統計。',
+  '交易這條路可能提早結束：帳戶夠撐生活時可以選擇退休；身體長期撐不住、或帳戶撐不起生活費時，會被迫離開市場。不管哪一種，人生都會繼續走到 40 歲。',
+  '欠債撐不住的時候，遊戲只用「和銀行談分期、幾年後還完」帶過，有時家人會先接住你；現實裡的債務清理比這更複雜，遊戲沒有放進去。',
+  '這一版刻意放大一件事：行情差的年份，生活的難關也比較容易一起來，而且會互相放大。這是根據下面幾筆研究和報導做的設計，不是精確的機率。',
+  '雷達圖用「生命之輪」的八個面向：健康、工作、財務（現金緩衝）、感情、家庭、朋友、興趣、意義感；帳戶另外看數字。它們會互相牽動：健康差，交易變差、難關變多；財務的緩衝夠，遇到要用錢時不必從帳戶賣；感情、家庭、朋友平均夠高，生活難關的傷害小一點，說出虧損時家人比較接得住；感情長期很低，可能分手或離婚，離婚時帳戶要分一半；興趣會花錢，也會帶來朋友。起點的背景決定第一張雷達。但不管雷達多好，崩跌、被追繳、被裁這類大事照樣會來——取捨改變的是機率和傷害的大小，不是讓它不發生。',
+  '遊戲裡的帳戶、報酬、薪水都是示意，不是投資建議，也不能拿來判斷要不要辭職交易。',
+  '內容包含虧損、負債、被裁、家庭衝突等情境，不描寫自傷細節。任何時候覺得不舒服，都可以停下來。如果現實裡正被債務或壓力壓著，安心專線 1925（24 小時）可以找人說說；債務問題也可以找法律扶助基金會。',
+  '每一局（含你寫下的文字）會自動記在這個分頁裡，不會送出去；關掉分頁就清掉。複製出去的內容，由你自己保管。'
+];
+
+return {
+  makeRng:makeRng,makeBackground:makeBackground,startGame:startGame,reroll:reroll,nextTurn:nextTurn,
+  choose:choose,recordReflection:recordReflection,summary:summary,statusText:statusText,statWords:statWords,
+  STAT_KEYS:STAT_KEYS,setFocus:setFocus,randomFocus:randomFocus,autoPlay:autoPlay,cohort:cohort,sampleLines:sampleLines,radar:radar,RADAR_LABELS:RADAR_LABELS,
+  SOURCES:SOURCES,NOTES:NOTES,SETTINGS:SETTINGS,EVENTS:EVENTS,REFLECT:REFLECT,BAL:BAL,FOCUS:FOCUS,LEV:LEV,REG:REG
+};
+})();
+</script>
+
+<script id="ui">
+(function(){
+'use strict';
+var app=document.getElementById('app');
+var G=null,RUNS=[],iceCount=0,autoTimer=null;
+var TONE={pos:'好事',flat:'平常',neg:'難關'};
+var FEELS=['還撐得住','焦慮','難過','生氣','麻木','很想放棄','想有人陪'];
+
+/* ---------- 本機儲存（只存在這台裝置的瀏覽器） ---------- */
+/* 每一局自動記錄；存在 sessionStorage：重新整理還在，關掉這個分頁就清掉 */
+var STORE_KEY='tradersim.runs.session.v1',PREF_KEY='tradersim.prefs.v1',MEM={favs:[],ok:true};
+function loadFavs(){
+  if(!MEM.ok)return MEM.favs;
+  try{var t=sessionStorage.getItem(STORE_KEY);return t?JSON.parse(t):[];}catch(e){MEM.ok=false;return MEM.favs;}
+}
+function saveFavs(list){
+  MEM.favs=list;
+  try{sessionStorage.setItem(STORE_KEY,JSON.stringify(list));}catch(e){MEM.ok=false;}
+}
+function autoSave(done){
+  if(!G||!G.rid)return;
+  try{
+    var r=snapshot();r.id=G.rid;r.at=G.at;r.done=!!done;
+    var lg=G.s.log[G.s.log.length-1];r.upto=lg?lg.age:23;
+    var list=loadFavs(),i=-1;
+    list.forEach(function(x,k){if(x.id===r.id)i=k;});
+    if(i>=0){if(list[i].done&&!done)return;list[i]=r;}else list.push(r);
+    saveFavs(list);
+  }catch(e){}
+}
+window.addEventListener('pagehide',function(){autoSave(G&&G.ended);});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')autoSave(G&&G.ended);});
+(function loadPrefs(){
+  try{var p=JSON.parse(localStorage.getItem(PREF_KEY)||'{}');
+    ['REFLECT_INPUT','ICEBREAK','AUTO','FAST'].forEach(function(k){if(typeof p[k]==='boolean')CONFIG[k]=p[k];});
+    if(p.SPEED===0||p.SPEED===1||p.SPEED===2)CONFIG.SPEED=p.SPEED;else CONFIG.SPEED=CONFIG.FAST?1:0;
+    if(p.MARKET==='random'||p.MARKET==='history')CONFIG.MARKET=p.MARKET;
+  }catch(e){}
+})();
+function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify({REFLECT_INPUT:CONFIG.REFLECT_INPUT,ICEBREAK:CONFIG.ICEBREAK,AUTO:CONFIG.AUTO,FAST:CONFIG.SPEED>0,SPEED:CONFIG.SPEED,MARKET:CONFIG.MARKET}));}catch(e){}}
+
+function el(tag,attrs,kids){
+  var e=document.createElement(tag);
+  if(attrs)for(var k in attrs){
+    if(k==='class')e.className=attrs[k];
+    else if(k==='text')e.textContent=attrs[k];
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),attrs[k]);
+    else e.setAttribute(k,attrs[k]);
+  }
+  (kids||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c);});
+  return e;
+}
+function clearTimer(){if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}}
+function clear(){clearTimer();app.classList.remove('game');while(app.firstChild)app.removeChild(app.firstChild);}
+function newSeed(){
+  var m=/[?&]seed=(\d+)/.exec(location.search);
+  if(m)return parseInt(m[1],10)>>>0;
+  var a=new Uint32Array(1);
+  try{crypto.getRandomValues(a);return a[0];}catch(e){return (Date.now()^Math.floor(Math.random()*4294967296))>>>0;}
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function copyText(t,host,msgEl,okText){
+  try{navigator.clipboard.writeText(t).then(function(){msgEl.textContent=okText||'已複製。';},function(){fallbackCopy(t,host);});}
+  catch(e){fallbackCopy(t,host);}
+}
+function fallbackCopy(t,host){
+  var ta=el('textarea',{'aria-label':'請自行全選複製'});
+  ta.value=t;host.appendChild(ta);ta.focus();ta.select();
+}
+
+/* ---------- 參考資料：同一家族的人生模擬 ---------- */
+var FAMILY_GAMES=[
+  {k:'全世界版',n:'《80億分之1》（1 in 8 Billion，2026）',d:'隨機出生在一百多個國家與地區之一，依聯合國、世界銀行等統計過完一生；會在幾個年齡停下來問你問題，也讓你看見同一秒出生的另外四個人。有繁體中文。這個交易員版借了它的好幾個做法。',url:'https://1in8b.life/'},
+  {k:'台灣心輔系版',n:'《心輔系畢業之後，你的 N 種人生》',d:'同一套架構的第一個版本：台灣、心理與輔導相關學系、22 到 40 歲，只看「工作」這一個角色。',url:'https://gala-rong.github.io/career-sim/'},
+  {k:'台灣交易員版',n:'就是這個遊戲',d:'23 到 40 歲，多了帳戶、行情和生活三條線，而且三條線會撞在同一年。',url:null},
+  {k:'窮人版',n:'《Spent》（2011）',d:'失業的單親家長，用最後 1,000 美元撐過一個月。英文介面。',url:'http://playspent.org/html/'},
+  {k:'富有版',n:'《Spend Bill Gates’ Money》',d:'拿比爾・蓋茲的財富去買東西，體會「有錢」的尺度有多大。英文介面。',url:'https://neal.fun/spend/'}
+];
+
+/* ---------- 題目 ---------- */
+var TAKEAWAY=[
+  '哪一種回撤你最怕：帳戶的、工作的，還是家裡的？',
+  '這一局有沒有哪一年，行情和生活的壞事撞在一起？你那一年做了什麼決定？換成現在的你，會一樣嗎？',
+  '如果現實裡你的帳戶從高點跌了三成，第一個會知道的人是誰？你希望是誰？'
+];
+var ICE_MID=[
+  '玩到這裡，你現在的感覺是什麼？',
+  '到目前為止，哪一年最讓你有感覺？那時候你在想什麼？',
+  '玩到這裡，你最想重來的是哪一步？',
+  '現在的你，比較在意帳戶的數字，還是生活裡的哪一塊？',
+  '剛剛那幾年，有沒有哪一刻讓你想起現實裡的自己？'
+];
+var ICE_END=[
+  '用一句話，跟旁邊的人介紹「這一局 40 歲的你」。',
+  '這一局最荒謬或最好笑的一件事是什麼？',
+  '你和旁邊的人，23 歲的選擇一樣嗎？為什麼選它？',
+  '帳戶最高和最低的那兩年，你在做什麼？',
+  '如果可以送這一局的你一句話，你會說什麼？',
+  '收入穩定和收入沒有天花板，只能選一個，你選哪個？',
+  '這一局，你有沒有瞞過誰？',
+  '同梯的四個人裡，你最想當哪一個？為什麼？'
+];
+
+/* ---------- ☰ 選單 ---------- */
+var menuEl=null;
+function closeMenu(){if(menuEl&&menuEl.parentNode)menuEl.parentNode.removeChild(menuEl);menuEl=null;}
+function topbar(){
+  var bar=el('div',{class:'topbar noprint'});
+  bar.appendChild(el('span',{class:'muted',text:'進場之後｜交易員生涯模擬'}));
+  var b=el('button',{class:'burger','aria-label':'選單','aria-haspopup':'true',text:'☰'});
+  b.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(menuEl){closeMenu();return;}
+    menuEl=el('div',{class:'menu',role:'menu'},[
+      el('button',{role:'menuitem',text:'這次的紀錄（'+loadFavs().length+' 局）',onclick:function(){closeMenu();renderFavs();}}),
+      el('button',{role:'menuitem',text:'遊戲說明',onclick:function(){closeMenu();showGuide();}}),
+      el('button',{role:'menuitem',text:'設定',onclick:function(){closeMenu();showSettings();}}),
+      el('button',{role:'menuitem',text:'同一家族的人生模擬',onclick:function(){closeMenu();showFamily();}}),
+      el('button',{role:'menuitem',text:'說明與資料來源',onclick:function(){closeMenu();showSources();}})
+    ]);
+    bar.appendChild(menuEl);
+  });
+  bar.appendChild(b);
+  return bar;
+}
+document.addEventListener('click',function(e){if(menuEl&&!menuEl.contains(e.target))closeMenu();});
+function sheet(title,build){
+  var ov=el('div',{class:'overlay',role:'dialog','aria-modal':'true','aria-label':title});
+  var sh=el('div',{class:'sheet'});
+  build(sh);
+  sh.appendChild(el('button',{class:'btn alt',text:'關閉',onclick:function(){document.body.removeChild(ov);}}));
+  ov.appendChild(sh);
+  ov.addEventListener('click',function(e){if(e.target===ov)document.body.removeChild(ov);});
+  document.body.appendChild(ov);
+}
+function showSources(){
+  sheet('說明與資料來源',function(sh){
+    sh.appendChild(el('h2',{text:'說明'}));
+    sh.appendChild(el('ul',{},CareerSim.NOTES.map(function(t){return el('li',{text:t});})));
+    sh.appendChild(el('h2',{text:'資料來源'}));
+    sh.appendChild(el('ul',{},CareerSim.SOURCES.map(function(s){
+      return el('li',{},[
+        el('span',{class:'srcn',text:s.id+'　'+s.num}),el('br'),
+        el('span',{class:'muted',text:s.src+'。取得日期 2026/12/3。'}),el('br'),
+        el('a',{href:s.url,target:'_blank',rel:'noopener noreferrer',text:s.url})
+      ]);
+    })));
+  });
+}
+function showFamily(){
+  sheet('同一家族的人生模擬',function(sh){
+    sh.appendChild(el('h2',{text:'同一家族的人生模擬'}));
+    sh.appendChild(el('p',{class:'muted small',text:'同樣是隨機起點加上一路選擇，只是放大或縮小的地方不一樣。玩過一個，再玩另一個比比看。'}));
+    sh.appendChild(el('ul',{class:'fam'},FAMILY_GAMES.map(function(f){
+      var kids=[el('div',{},[el('span',{class:'k',text:f.k+'　'}),el('b',{text:f.n})]),el('div',{class:'small',text:f.d})];
+      if(f.url)kids.push(el('a',{href:f.url,target:'_blank',rel:'noopener noreferrer',class:'small',text:f.url}));
+      return el('li',{},kids);
+    })));
+  });
+}
+function showSettings(){
+  sheet('設定',function(sh){
+    sh.appendChild(el('h2',{text:'設定'}));
+    function sw(label,sub,key){
+      var cb=el('input',{type:'checkbox','aria-label':label});
+      cb.checked=!!CONFIG[key];
+      cb.addEventListener('change',function(){CONFIG[key]=cb.checked;savePrefs();});
+      return el('label',{class:'sw'},[el('span',{},[el('b',{text:label}),el('br'),el('span',{class:'muted small',text:sub})]),cb]);
+    }
+    sh.appendChild(sw('反思題可以打字','關掉的話，遊戲停下來時只顯示題目，想好了按「繼續」。','REFLECT_INPUT'));
+    sh.appendChild(sw('中途記下感受','遊戲中途偶爾停一下，記下玩到目前的感受（可以留白）。','ICEBREAK'));
+    sh.appendChild(sw('自動模式','讓這一局自己走：每一年自動前進、自動做選擇，你只要看。隨時可以停下來自己選。','AUTO'));
+    sh.appendChild(el('p',{class:'muted small',text:'設定只存在這台裝置。下一個畫面開始生效。'}));
+  });
+}
+
+/* ---------- 遊戲說明（最前面） ---------- */
+var GUIDE=[
+  ['這個遊戲想做什麼','讓你用十幾分鐘，過一次交易員從 23 到 40 歲的人生，感受這一行可能遇到的困境。它不是預測，不是測驗你適不適合交易，也不是投資建議。'],
+  ['這一版刻意放大的事','行情的波動本身不是最可怕的；可怕的是它剛好撞上人生的難關。所以遊戲有意營造起伏比較大的人生：空頭和崩跌的年份，家人住院、被裁員、感情出狀況這類事會比較容易一起來，每件事對生活的影響也刻意放大。'],
+  ['怎麼玩','每一年會看到這一年的行情、你的帳戶，和一到三件生活裡的事。在年底選「接下來這一年的重心」，有時會遇到要你做決定的路口。想快一點，可以按「跳到下一個難關」：中間的年份重心和路口都隨機，停在下一個難關（偶爾停在好事）。每張年度卡片下方的雷達圖，是你生活的八個面向（健康、工作、財務、感情、家庭、朋友、興趣、意義感），每一個取捨都會讓它變形，也會回頭改變之後好事和難關出現的機會——但崩跌、被裁、家裡出事，不管雷達多好都照樣會來。'],
+  ['遇到難關時，試試這樣做','先停三秒，在心裡默念一次這一年的難關，像是「帳戶跌了三成，爸媽住院」。然後在卡片下面選一個最接近的心情。停下來的反思題，想寫就寫幾個字，也可以留白。這些心情和字，比你最後帳戶剩多少更重要。'],
+  ['刻意調整過的地方','遊戲裡的機率都是設計出來的權重，不是統計。「真實的台股年份」只借用每一年是哪一種行情，2026 年之後改成模擬的行情。槓桿假設都在合理範圍內：會被追繳、被砍倉，但很少輸到倒欠。欠債撐不住時，只用「和銀行談分期、幾年後還完」帶過，有時家人會先接住你。真實世界的債務問題比這更殘酷，遊戲刻意減輕了。'],
+  ['玩完之後','每一局都會自動記在這個分頁裡（關掉分頁就清掉，不會送到任何地方）。在結局或「這次的紀錄」裡按「複製給 AI 分析」，會把你玩過的每一局和一段寫好的指示一起打包，貼給你常用的 AI，就能請它整理你的選擇習慣、你面對難關時的反應，和你寫下的話。'],
+  ['如果覺得不舒服','任何時候都可以停下來。遊戲裡有虧損、負債、離婚、家人離開這類情境，但不描寫自傷細節。如果現實裡正被債務或壓力壓著，安心專線 1925（24 小時）可以找人說說。']
+];
+function guideCards(box){GUIDE.forEach(function(x){box.appendChild(el('h3',{text:x[0]}));box.appendChild(el('p',{text:x[1]}));});}
+function showGuide(){sheet('遊戲說明',function(sh){sh.appendChild(el('h2',{text:'遊戲說明'}));guideCards(sh);});}
+
+/* ---------- 封面 ---------- */
+function marketChips(){
+  var box=el('div',{class:'feel'},[el('div',{class:'muted small',text:'你想在哪一種市場裡長大？'})]);
+  var opts=[['random','隨機的市場','每一年是多頭還是空頭，隨機抽'],['history','真實的台股年份','從 2000 到 2009 年之間抽一年入行，之後每一年是哪種行情，照真實歷史走']];
+  var subEl=el('div',{class:'muted small'});
+  var btns=opts.map(function(o){
+    var b=el('button',{class:'chipbtn'+(CONFIG.MARKET===o[0]?' on':''),text:o[1],'aria-pressed':CONFIG.MARKET===o[0]?'true':'false'});
+    b.addEventListener('click',function(){CONFIG.MARKET=o[0];savePrefs();btns.forEach(function(x,i){var on=opts[i][0]===CONFIG.MARKET;x.className='chipbtn'+(on?' on':'');x.setAttribute('aria-pressed',on?'true':'false');});subEl.textContent=o[2];});
+    return b;
+  });
+  btns.forEach(function(b){box.appendChild(b);});
+  subEl.textContent=opts[CONFIG.MARKET==='history'?1:0][2];
+  box.appendChild(subEl);
+  return box;
+}
+function renderIntro(){
+  clear();closeMenu();
+  app.appendChild(topbar());
+  var hero=el('div',{class:'hero'});
+  hero.appendChild(el('h1',{},['進場之後，',el('br'),'你的 N 種人生']));
+  hero.appendChild(el('p',{class:'lead',text:'用十幾分鐘，過一次交易員從 23 歲到 40 歲的人生，感受行情的波動撞上人生難關時，是什麼樣子。'}));
+  app.appendChild(hero);
+  var cards=[
+    ['每一年','看這一年的行情、帳戶，和生活裡的事，再選下一年的重心。想快一點，就跳到下一個難關。'],
+    ['遇到難關','先停三秒，在心裡默念它一次，再選一個心情。'],
+    ['玩完之後','一鍵複製所有紀錄，交給 AI 幫你分析。']
+  ];
+  var grid=el('ol',{class:'gcards'});
+  cards.forEach(function(c){grid.appendChild(el('li',{class:'gcard'},[el('div',{class:'gk',text:c[0]}),el('div',{class:'gt',text:c[1]})]));});
+  app.appendChild(grid);
+  var det=el('details',{class:'gdet'});
+  det.appendChild(el('summary',{text:'這個遊戲刻意調整過的地方'}));
+  det.appendChild(el('ul',{},[
+    '起伏刻意放大：空頭和崩跌的年份，生活的難關比較容易一起來。',
+    '機率是設計出來的，不是統計，也不是預測或投資建議。',
+    '槓桿假設在合理範圍；欠債只用「和銀行談分期」帶過，比現實溫和。',
+    '「真實的台股年份」只借每年是哪種行情，2026 年之後是模擬的。'
+  ].map(function(t){return el('li',{text:t});})));
+  app.appendChild(det);
+  app.appendChild(el('button',{class:'btn',text:'開始',onclick:function(){renderStart();window.scrollTo(0,0);}}));
+  var n0=loadFavs().length;
+  if(n0)app.appendChild(el('button',{class:'btn alt',text:'這次的紀錄（'+n0+' 局）',onclick:renderFavs}));
+  app.appendChild(el('p',{class:'muted small center',text:'覺得不舒服，隨時可以停下來。安心專線 1925（24 小時）。'}));
+}
+function renderStart(){
+  clear();closeMenu();
+  app.appendChild(topbar());
+  var c=el('div',{class:'card'});
+  c.appendChild(el('h1',{text:'進場之後，你的 N 種人生'}));
+  c.appendChild(el('p',{class:'muted',text:'交易員版'}));
+  c.appendChild(el('p',{text:'你 23 歲，剛畢業，想往市場走。接下來一路到 40 歲，每一年都會有一種行情、一個帳戶數字，和一到三件生活裡的事。有些事你能選，有些事不能。遇到難關時，記得先默念一次，再記下心情。'}));
+  c.appendChild(el('p',{class:'muted',text:'一局有 18 年。每一年按「下一年」；想快一點，按「跳到下一個難關」，中間的年份會隨機幫你選。'}));
+  c.appendChild(el('p',{text:'每一局會自動記下來（關掉分頁才清掉）。多玩幾局，試試不同的路，最後可以一鍵複製給 AI 分析。'}));
+  c.appendChild(marketChips());
+  app.appendChild(c);
+  app.appendChild(el('button',{class:'btn',text:'抽出我的起點',onclick:function(){G=CareerSim.startGame(newSeed(),null,null,CONFIG.MARKET);G.rid='r'+Date.now().toString(36)+Math.floor(Math.random()*1e4);G.at=new Date().toISOString();iceCount=0;renderBg();}}));
+  var n=loadFavs().length;
+  if(n)app.appendChild(el('button',{class:'btn alt',text:'這次的紀錄（'+n+' 局）',onclick:renderFavs}));
+}
+function marketLine(){
+  var m=G.market;
+  return m.mode==='history'?'你在 '+m.startYear+' 年畢業入行。之後每一年是哪一種行情，照真實的台股歷史走；漲跌幅和你的帳戶是模擬的。':'市場是隨機的：沒有人知道明年是多頭還是空頭。';
+}
+function renderBg(){
+  clear();
+  app.appendChild(topbar());
+  var b=G.s.bg;
+  var c=el('div',{class:'card'});
+  c.appendChild(el('h2',{text:'你的起點'}));
+  c.appendChild(el('p',{text:'23 歲，'+b.major.t+'畢業，住在'+b.city.n+'。'}));
+  c.appendChild(el('p',{text:b.family.t}));
+  c.appendChild(el('p',{text:b.money.t+'帳戶裡有 '+G.s.acct+' 萬。'}));
+  c.appendChild(el('p',{text:b.trait.t}));
+  c.appendChild(el('p',{class:'muted',text:marketLine()}));
+  c.appendChild(el('h3',{text:'你的起點雷達'}));
+  c.appendChild(radarSvg(G.s.radar0));
+  c.appendChild(el('p',{class:'muted small',text:'八個面向來自「生命之輪」：健康、工作、財務（現金緩衝）、感情、家庭、朋友、興趣、意義感；帳戶另外看數字。家庭、存款、城市、科系和個性，各自推高或壓低了某幾個面向。之後每一年的取捨會改變這張圖，這張圖也會回頭改變好事和難關的機率與傷害——但崩跌、被裁、家裡出事，照樣會來。'}));
+  app.appendChild(c);
+  app.appendChild(el('button',{class:'btn',text:'就這樣開始',onclick:function(){renderTurn(CareerSim.nextTurn(G));}}));
+  app.appendChild(el('button',{class:'btn alt',text:'重新抽一次',onclick:function(){CareerSim.reroll(G);renderBg();}}));
+}
+
+/* ---------- 一年 ---------- */
+function evRow(e){return el('div',{class:'ev '+e.tone},[el('span',{class:'tag '+e.tone,text:TONE[e.tone]}),e.text]);}
+function mktRow(e){return el('div',{class:'mkt '+e.tone+(e.kind==='dbl'?' dbl':'')+(e.kind==='acctline'?' acctline':'')},[e.text]);}
+/* 一局是一條往下長的大事記：新的一年接在最後面，舊的年份收成摘要往上捲走，畫面不再整頁重畫 */
+function renderTurn(turn){
+  autoSave(false);
+  var feed=document.getElementById('feed');
+  if(!feed){
+    clear();
+    app.appendChild(topbar());
+    feed=el('div',{id:'feed'});app.appendChild(feed);app.classList.add('game');
+  }else{
+    clearTimer();closeMenu();
+    ['step','autostop'].forEach(function(id){var x=document.getElementById(id);if(x)x.parentNode.removeChild(x);});
+    [].forEach.call(feed.querySelectorAll('.year:not(.past)'),function(x){x.className+=' past';});
+  }
+  var first=null;
+  if(turn.recap){first=recapCard(turn.recap,turn.age);feed.appendChild(first);}
+  if(G.skipped){var sk=G.skipped;G.skipped=null;var kc=el('div',{class:'skipnote'},[el('div',{class:'muted small',text:'跳過了 '+(sk.from===sk.to?sk.from:sk.from+'–'+sk.to)+' 歲'+(sk.items.length?'：':'，這幾年沒有特別的事。')})]);
+    sk.items.slice(0,8).forEach(function(it){kc.appendChild(el('div',{class:'rcitem small'},[el('span',{class:'rcage',text:it.age+' 歲'}),el('span',{text:it.text})]));});
+    if(sk.items.length>8)kc.appendChild(el('div',{class:'muted small',text:'……還有 '+(sk.items.length-8)+' 件'}));
+    feed.appendChild(kc);if(!first)first=kc;}
+  var log=G.s.log[G.s.log.length-1];
+  var c=el('div',{class:'year'});
+  var statusEl=el('span',{class:'status',text:turn.status});
+  var acctBig=el('div',{class:'abig'});
+  c.appendChild(el('div',{class:'yhead'},[
+    el('div',{class:'yl'},[
+      el('div',{class:'agehead'},[el('span',{class:'age'},[el('span',{class:'agen',text:String(turn.age)}),el('span',{class:'ageu',text:'歲'})]),turn.hard?el('span',{class:'bigtag',text:'大難關'}):null]),
+      el('div',{class:'ymeta'},[turn.year?el('span',{class:'yr',text:turn.year+' 年'}):null,turn.stage?el('span',{class:'stage',text:turn.stage}):null,statusEl])
+    ]),acctBig]));
+  var main=el('div',{class:'ymain'}),side=el('div',{class:'yside'});
+  c.appendChild(main);c.appendChild(side);
+  var mk=el('div',{class:'mktbox'});
+  turn.market.forEach(function(e){mk.appendChild(mktRow(e));});
+  main.appendChild(mk);
+  var evList=el('div',{class:'evlist'});main.appendChild(evList);
+  turn.events.forEach(function(e){evList.appendChild(evRow(e));});
+  var evBox=el('div',{});main.appendChild(evBox);
+  var feelBox=el('div',{});main.appendChild(feelBox);
+  /* 這一年的反思題和選擇放在年份裡面、雷達圖前面 */
+  /* 桌機：所有內容放左邊，右邊專心做選擇（反思題、路口、下一年的重心） */
+  var desk=!!(window.matchMedia&&window.matchMedia('(min-width:900px)').matches);
+  var slot=el('div',{class:'slot'});if(!desk)main.appendChild(slot);
+  var statsBox=el('div',{});side.appendChild(statsBox);
+  function setAcct(acct){
+    while(acctBig.firstChild)acctBig.removeChild(acctBig.firstChild);
+    var a=Math.round(G.s.acct),r=G.s.lastR||0,rc=r>0.005?'up':r<-0.005?'dn':'fl';
+    acctBig.appendChild(el('div',{class:'alab',text:'帳戶'}));
+    acctBig.appendChild(el('div',{class:'anum'},[String(a),el('small',{text:' 萬'})]));
+    if(!G.s.calm)acctBig.appendChild(el('div',{class:'ar '+rc,text:'今年 '+(r>0.005?'▲':r<-0.005?'▼':'')+' '+Math.abs(Math.round(r*100))+'%'}));
+    /* 這一行的專屬儀表：離高點多遠（回撤）＋槓桿 */
+    var pk=Math.max(G.s.peak||0,G.s.acct),ddp=pk>0?Math.max(0,Math.round((1-G.s.acct/pk)*100)):0;
+    if(!G.s.calm&&pk>=1){
+      var bar=el('div',{class:'ddbar',title:'離帳戶最高點 '+ddp+'%'},[el('i',{style:'width:'+Math.min(100,ddp*100/60)+'%'})]);
+      if(ddp>=30)bar.className+=' deep';
+      acctBig.appendChild(bar);
+      acctBig.appendChild(el('div',{class:'asub',text:(ddp?'離高點 −'+ddp+'%':'在高點')+'｜'+CareerSim.LEV[G.s.lev]}));
+    }else{
+      var rest=String(acct||'').replace(/^-?\d+\s*萬/,'').replace(/^[（(]|[）)]$/g,'');
+      if(rest)acctBig.appendChild(el('div',{class:'asub',text:rest}));
+    }
+  }
+  function drawStats(w,acct,rd){
+    setAcct(acct);
+    while(statsBox.firstChild)statsBox.removeChild(statsBox.firstChild);
+    statsBox.appendChild(radarSvg(rd,turn.radarPrev));
+    statsBox.appendChild(radarDelta(rd,turn.radarPrev));
+  }
+  function drawFeel(){
+    if(feelBox.firstChild)return;
+    if(!log.events.some(function(e){return e.tone==='neg';})&&!log.market.some(function(e){return e.tone==='neg';}))return;
+    var box=el('div',{class:'feel'},[el('div',{class:'muted small',text:'先停三秒，在心裡默念一次這一年的難關。然後選一個最接近的心情（選填）：'})]);
+    var btns=FEELS.map(function(f){
+      var b=el('button',{class:'chipbtn'+(log.feel===f?' on':''),text:f,'aria-pressed':log.feel===f?'true':'false'});
+      b.addEventListener('click',function(){
+        log.feel=(log.feel===f)?null:f;
+        btns.forEach(function(x){var on=x.textContent===log.feel;x.className='chipbtn'+(on?' on':'');x.setAttribute('aria-pressed',on?'true':'false');});
+      });
+      return b;
+    });
+    btns.forEach(function(b){box.appendChild(b);});
+    feelBox.appendChild(box);
+  }
+  drawStats(turn.words,turn.acct,turn.radar);drawFeel();
+  feed.appendChild(c);if(!first)first=c;
+  /* 新的一年捲到畫面最上面；後面不夠長時就停在最底（像聊天紀錄往上推） */
+  setTimeout(function(){try{first.scrollIntoView({block:'start',behavior:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}catch(e){first.scrollIntoView(true);}},30);
+  function showResult(r){
+    evBox.appendChild(el('div',{class:'muted small',style:'margin-top:14px',text:'你的選擇｜'+r.choice}));
+    if(r.acctLine){var al=mk.querySelector('.acctline');if(al)al.textContent=r.acctLine;}
+    r.results.forEach(function(e){evBox.appendChild(evRow(e));});
+    statusEl.textContent=r.status;
+    drawStats(r.words,r.acct,r.radar);drawFeel();
+  }
+  function askWhy(){
+    var ch=G.s.choices[G.s.choices.length-1];
+    if(!ch||!CONFIG.REFLECT_INPUT||CONFIG.AUTO)return;
+    var inp=el('input',{class:'why',type:'text',placeholder:'（選填）一句話：為什麼選它？','aria-label':'為什麼選它（選填）'});
+    inp.addEventListener('input',function(){ch.why=inp.value.trim();});
+    evBox.appendChild(inp);
+  }
+  /* 跳到下一個難關：中間的年份重心、路口都隨機；難關一定停，好事偶爾停 */
+  var jump=el('button',{class:'btn alt jump',text:'跳到下一個難關',onclick:function(){
+    if(G.turn.decision||queue.length||turn.last)return;
+    clearTimer();var t,guard=0,from=G.s.age+1,skipped=[];
+    while(guard++<40){
+      CareerSim.randomFocus(G);t=CareerSim.nextTurn(G);
+      if(t.last||t.hard||t.recap||(t.good&&Math.random()<.3))break;
+      t.reflections.forEach(function(r){CareerSim.recordReflection(G,r,'',true);});
+      /* 跳過的年份路口隨機選；隨機選的路口帶出大難關，就停在這一年 */
+      var k=0,stopHere=false,mine=[];
+      while(G.turn.decision&&k++<4){var d=G.turn.decision,oi=Math.floor(Math.random()*d.options.length),lab=d.options[oi].label;mine.push({age:t.age,text:d.title.replace(/[？?].*$/,'')+'——隨機選了「'+lab+'」'});var r=CareerSim.choose(G,oi,true);
+        if(r&&r.hard){stopHere=true;t.reflections=[];t.hard=true;t.events=t.events.concat([{tone:'flat',text:'（跳的時候，這一年的路口隨機選了「'+lab+'」）'}]).concat(r.results);}
+        if(!(r&&r.followup))break;}
+      if(stopHere)break;
+      skipped=skipped.concat(mine);
+      var lg=G.s.log[G.s.log.length-1];(lg.bigList||[]).forEach(function(x){skipped.push({age:t.age,text:String(x).split('。')[0]+'。'});});
+    }
+    G.skipped=t.age>from?{from:from,to:t.age-1,items:skipped}:null;
+    renderTurn(t);
+  }});
+  var area=el('div',{id:'step'}),dockBox=el('div',{});
+  if(desk)area.appendChild(slot);
+  area.appendChild(dockBox);
+  if(CONFIG.AUTO)app.appendChild(el('button',{id:'autostop',class:'btn ghost noprint',text:'⏸ 停下來，換我自己選',onclick:function(){CONFIG.AUTO=false;savePrefs();clearTimer();step();}}));
+  app.appendChild(area);
+  if(CONFIG.ICEBREAK&&!CONFIG.AUTO&&!turn.reflections.length&&!turn.last&&turn.age>=25&&iceCount<2&&Math.random()<.25){
+    iceCount++;
+    iceDialog(pick(ICE_MID));
+  }
+  var queue=turn.reflections.slice();
+  function focusPicker(){
+    var box=el('div',{class:'card focus'},[el('div',{class:'q',text:'接下來這一年，你把重心放在：'})]);
+    var keys=Object.keys(CareerSim.FOCUS).filter(function(k){return !(k==='mkt'&&G.s.calm);});
+    var btns=keys.map(function(k){
+      var on=G.s.focus===k;
+      var b=el('button',{class:'chipbtn'+(on?' on':''),text:k==='fam'&&!G.s.partner?'家人':CareerSim.FOCUS[k],'aria-pressed':on?'true':'false'});
+      b.addEventListener('click',function(){CareerSim.setFocus(G,k);btns.forEach(function(x,i){var o=keys[i]===G.s.focus;x.className='chipbtn'+(o?' on':'');x.setAttribute('aria-pressed',o?'true':'false');});});
+      return b;
+    });
+    box.appendChild(el('div',{class:'chiprow'},btns));
+    var FX={mkt:'交易報酬 +4 個百分點，工作有時 +1；健康、感情（或家庭）、興趣有時 −1',fam:'感情和家庭 +1（單身時是家庭和朋友）；生活難關吃掉的注意力減半；交易報酬 −2 個百分點',body:'健康 +2；交易報酬 −1 個百分點',hobby:'興趣 +2，有時朋友 +1；財務 −1（興趣要花錢）；交易報酬 −2 個百分點',learn:'意義感 +1，交易功力慢慢變高；短期報酬不變'};
+    var fxEl=el('div',{class:'muted small',text:FX[G.s.focus]});
+    btns.forEach(function(b,i){b.addEventListener('click',function(){fxEl.textContent=FX[keys[i]];});});
+    box.appendChild(fxEl);
+    return box;
+  }
+  function step(){
+    clearTimer();
+    while(dockBox.firstChild)dockBox.removeChild(dockBox.firstChild);
+    while(slot.firstChild)slot.removeChild(slot.firstChild);
+    if(queue.length){
+      if(CONFIG.AUTO){CareerSim.recordReflection(G,queue.shift(),'');step();return;}
+      renderReflection(slot,queue.shift(),step);return;
+    }
+    if(G.turn.decision){renderDecision(slot,step,showResult,askWhy);return;}
+    if(turn.last){dockBox.appendChild(el('button',{class:'btn',text:'看我的生涯紀錄卡',onclick:renderEnd}));return;}
+    var next=function(){renderTurn(CareerSim.nextTurn(G));};
+    /* 底部操作列：重心＋下一年＋跳到下一個難關，捲到哪裡都按得到 */
+    var dock=el('div',{class:'dock noprint'});
+    dock.appendChild(focusPicker());
+    dock.appendChild(el('div',{class:'acts'},[el('button',{class:'btn',text:'下一年',onclick:next}),CONFIG.AUTO?null:jump]));
+    dockBox.appendChild(dock);
+    if(CONFIG.AUTO)autoTimer=setTimeout(next,2200);
+  }
+  step();
+}
+/* 中途記下感受：跳出對話框，寫進這一局的紀錄（會出現在紀錄卡和複製給 AI 的內容裡） */
+function iceDialog(q){
+  var ov=el('div',{class:'overlay',role:'dialog','aria-modal':'true','aria-label':'記下玩到目前的感受'});
+  var sh=el('div',{class:'sheet icesheet'});
+  sh.appendChild(el('div',{class:'muted small',text:'暫停一下｜'+G.s.age+' 歲'}));
+  sh.appendChild(el('h2',{text:'記下玩到目前的感受'}));
+  sh.appendChild(el('p',{class:'iceq',text:q}));
+  var ta=el('textarea',{'aria-label':'留下自己的想法（可留白）',placeholder:'留下自己的想法（可留白）'});
+  sh.appendChild(ta);
+  var b=el('button',{class:'btn',text:'記下了，繼續',onclick:function(){
+    CareerSim.recordReflection(G,{node:'feel',label:'玩到目前的感受',q:q},ta.value);
+    if(ov.parentNode)document.body.removeChild(ov);
+  }});
+  sh.appendChild(b);
+  ov.appendChild(sh);
+  document.body.appendChild(ov);
+  setTimeout(function(){try{ta.focus();}catch(e){}},50);
+}
+function renderReflection(area,r,done){
+  var c=el('div',{class:'card'});
+  c.appendChild(el('div',{class:'muted small',text:'停一下｜'+r.label}));
+  c.appendChild(el('div',{class:'q',text:r.q}));
+  if(CONFIG.REFLECT_INPUT){
+    var ta=el('textarea',{'aria-label':'留下自己的想法（可留白）',placeholder:'留下自己的想法（可留白）'});
+    c.appendChild(ta);
+    c.appendChild(el('button',{class:'btn',text:'繼續',onclick:function(){CareerSim.recordReflection(G,r,ta.value);done();}}));
+  }else{
+    c.appendChild(el('button',{class:'btn',text:'想好了，繼續',onclick:function(){CareerSim.recordReflection(G,r,'');done();}}));
+  }
+  area.appendChild(c);
+}
+function renderDecision(area,done,showResult,askWhy){
+  var d=G.turn.decision;
+  var c=el('div',{class:'card'});
+  c.appendChild(el('h3',{text:d.title}));
+  function go(i){
+    clearTimer();
+    var r=CareerSim.choose(G,i);
+    if(r&&r.results&&r.results.length)showResult(r);
+    if(!(r&&r.followup))askWhy();
+    done();
+  }
+  d.options.forEach(function(o,i){
+    c.appendChild(el('button',{class:'opt',onclick:function(){go(i);}},[el('span',{class:'lab',text:o.label}),o.sub?el('span',{class:'sub',text:o.sub}):null]));
+  });
+  area.appendChild(c);
+  if(CONFIG.AUTO)autoTimer=setTimeout(function(){go(Math.floor(Math.random()*d.options.length));},1400);
+}
+
+/* ---------- 一局的紀錄（收藏、匯出用） ---------- */
+function snapshot(){
+  var s=G.s,sm=CareerSim.summary(G),b=s.bg;
+  return {
+    id:'r'+Date.now().toString(36)+Math.floor(Math.random()*1e4),
+    at:new Date().toISOString(),
+    start:'23 歲，'+b.major.t+'畢業，住在'+b.city.n+'。'+b.family.t+b.money.t+'帳戶 '+s.startAcct+' 萬。'+b.trait.t,
+    market:sm.mode==='history'?'真實的台股年份，'+sm.startYear+' 年入行':'隨機的市場',
+    end:sm.status,words:sm.words,counts:sm.counts,dbl:sm.dbl,acct:sm.acct,maxAcct:sm.maxAcct,maxDD:sm.maxDD,debt:sm.debt,
+    curve:sm.curve,farewell:G.farewell||'',radar0:sm.radar0,radar:sm.radar,
+    choices:s.choices.map(function(c){return {age:c.age,title:c.title,label:c.label,why:c.why||'',auto:!!c.auto};}),
+    reflections:s.reflections.map(function(r){return {age:r.age,label:r.label,q:r.q,a:r.a||'',auto:!!r.auto};}),
+    log:s.log.map(function(y){return {radar:y.radar,age:y.age,year:y.year,regime:y.regime,status:y.status,acct:y.acct,focus:y.focus,focusRand:!!y.focusRand,stage:y.stage||'',dbl:y.dbl,feel:y.feel||'',
+      events:y.market.concat(y.events).map(function(e){return {tone:e.tone,text:e.text};})};})
+  };
+}
+function fmtDate(iso){try{var d=new Date(iso);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}catch(e){return iso;}}
+function recText(r,title){
+  var L=[];
+  L.push((title||'生涯紀錄卡（模擬・交易員版）')+(r.done===false?'（這局沒玩完，停在 '+r.upto+' 歲）':''));
+  L.push('起點：'+r.start);
+  L.push('市場：'+r.market);
+  L.push((r.done===false?'停下時（'+r.upto+' 歲）：':'40 歲：')+r.end);
+  var RL=CareerSim.RADAR_LABELS;
+  if(r.radar0)L.push('雷達（23 歲 → '+(r.done===false?r.upto+' 歲':'40 歲')+'，0–10）：'+RL.map(function(l,i){return l+' '+r.radar0[i]+'→'+r.radar[i];}).join('、'));
+  L.push('帳戶：'+r.acct+' 萬（最高 '+r.maxAcct+' 萬，最大回撤 '+r.maxDD+'%）'+(r.debt?'，還有負債':''));
+  L.push('好事 '+r.counts.pos+' 件、平常 '+r.counts.flat+' 件、難關 '+r.counts.neg+' 件；行情和生活一起往下的年份（台股跌、帳戶跌超過一成、生活或工作也出事）：'+r.dbl+' 年');
+  L.push('','重大選擇（括號內是我寫的理由；標「隨機」的是我按「跳到下一個難關」時遊戲隨機幫我選的，不是我的決定）');
+  r.choices.forEach(function(c){L.push(c.age+' 歲｜'+c.title+' → '+c.label+(c.auto?'［隨機］':'')+(c.why?'（'+c.why+'）':''));});
+  L.push('','停下來時寫的話');
+  r.reflections.forEach(function(x){L.push(x.age+' 歲｜'+x.q);L.push('  '+(x.auto?'（跳過的年份，沒有停下來）':(x.a||'（沒寫）')));});
+  if(r.farewell)L.push('','最後對這一局的自己說：'+r.farewell);
+  L.push('','時間軸（雷達依序是健康/工作/財務/感情/家庭/朋友/興趣/意義感；重心＝我選的那一年重心，標「隨機」的是跳過的年份遊戲隨機選的；有難關的年份附上我標的感覺）');
+  r.log.forEach(function(y){
+    L.push(y.age+' 歲'+(y.year?'（'+y.year+'）':'')+'｜'+y.regime+'｜帳戶 '+y.acct+' 萬'+(y.radar?'｜雷達 '+y.radar.join('/'):'')+'｜重心：'+(CareerSim.FOCUS[y.focus]||'')+(y.focusRand?'［隨機］':'')+'｜'+(y.stage?y.stage+'｜':'')+y.status+(y.dbl?'｜雙殺年':'')+(y.feel?'｜難關的感覺：'+y.feel:''));
+    y.events.forEach(function(e){L.push('  ['+TONE[e.tone]+'] '+e.text);});
+  });
+  return L.join('\n');
+}
+function allText(list){
+  return list.map(function(r,i){return recText(r,'＝＝ 第 '+(i+1)+' 局（'+fmtDate(r.at)+'）＝＝');}).join('\n\n');
+}
+function analysisPrompt(list){
+  return [
+    '我玩了 '+list.length+' 局（沒玩完的局會標「停在幾歲」）「進場之後，你的 N 種人生」交易員版生涯模擬遊戲：設定在台灣，23 到 40 歲，每一年有一種行情、一個帳戶數字，和生活裡的事；行情差的年份，生活的難關比較容易一起來。遊戲裡的起點、行情、事件和機率是隨機設計的，不是我的真實人生，也不是預測；但「我選了什麼、為什麼選、每年把重心放在哪、碰到難關時標的感覺、停下來時寫的話」是我自己的反應。',
+    '',
+    '請根據下面的紀錄，幫我整理：',
+    '1. 我的選擇偏好：反覆出現的方向（例如求穩或願意冒險、開槓桿或縮手、留在市場或離開、說出虧損或先藏起來）。每一點都引用紀錄裡的具體選擇和我寫的理由當證據。',
+    '2. 帳戶回撤的時候：我選了什麼（認賠、攤平、停一年、借錢補、找家人一起決定）？這和那一年同時發生的生活事件有沒有關係？',
+    '3. 「雙殺年」（行情、帳戶、生活撞在同一年）：我那幾年把重心放在哪、做了什麼決定、標了什麼心情？和平常年份比，有什麼不一樣？我標的心情（焦慮、難過、生氣、麻木、很想放棄、想有人陪⋯）在什麼樣的難關之後出現？',
+    '4. 雷達（健康、工作、財務、感情、家庭、朋友、興趣、意義感，0–10）：我的取捨讓哪幾個面向一路往下、哪幾個撐住？大的難關來的時候，雷達長什麼樣子？',
+    '5. 局與局之間的差異：起點、市場不同時，我的選擇有沒有跟著變？哪些選擇不管怎樣都沒變？',
+    '6. 我寫下的話裡反覆出現的字或主題，用我的原話列出來。',
+    '7. 給我 3 個開放式問題，讓我拿去和朋友、伴侶或同行聊。',
+    '',
+    '規則：',
+    '- 分清楚「遊戲隨機給的」和「我自己選的」，只分析後者；行情和難關本身是隨機的，重點是我怎麼回應。標「［隨機］」的選擇和重心，是我按「跳到下一個難關」時遊戲隨機幫我選的，不能當成我的決定。',
+    '- 每個觀察都附上紀錄裡的證據；證據不夠就直說不夠，不要推測。',
+    '- 不做心理診斷、不貼人格標籤、不評價選擇的好壞、不給任何投資建議，也不建議我該不該當交易員。',
+    '- 用台灣繁體中文、平實口語。',
+    '- 有不確定的地方先問我，不要自己補。',
+    '',
+    '以下是紀錄：',
+    '',
+    allText(list)
+  ].join('\n');
+}
+
+/* ---------- 十年回顧卡：跨進 30、40 歲時先看一眼走過的十年 ---------- */
+function recapCard(r,age){
+  var c=el('div',{class:'card recap'});
+  c.appendChild(el('div',{class:'agehead'},[el('span',{class:'age',text:r.label+'回顧'}),el('span',{class:'bigtag',text:'十年'})]));
+  var seen={},items=[];
+  r.items.forEach(function(it){var t=String(it.text).split('。')[0]+'。';if(seen[t])return;seen[t]=1;items.push({age:it.age,text:t});});
+  if(items.length){
+    var ul=el('div',{class:'rclist'});
+    items.slice(0,7).forEach(function(it){ul.appendChild(el('div',{class:'rcitem'},[el('span',{class:'rcage',text:it.age+' 歲'}),el('span',{text:it.text})]));});
+    if(items.length>7)ul.appendChild(el('div',{class:'muted small',text:'……還有 '+(items.length-7)+' 件'}));
+    c.appendChild(ul);
+  }else c.appendChild(el('p',{class:'muted',text:'這十年沒有特別大的事。平淡，也是一種運氣。'}));
+  c.appendChild(el('div',{class:'acct'},[el('b',{text:'帳戶　'}),r.acctFrom+' 萬 → '+r.acctTo+' 萬'+(r.acctPeak>Math.max(r.acctFrom,r.acctTo)?'（最高到過 '+r.acctPeak+' 萬）':'')+(r.dbl?'｜行情和生活一起往下：'+r.dbl+' 年':'')]));
+  c.appendChild(radarSvg(r.radarTo,r.radarFrom,{ghostName:'十年前'}));
+  c.appendChild(radarDelta(r.radarTo,r.radarFrom,'十年前'));
+  c.appendChild(el('p',{class:'muted small',text:'想一想：這十年裡，哪一件事改變你最多？'}));
+  return c;
+}
+
+/* ---------- 雷達圖：八個面向（0–10）；ghost＝比較用的上一張 ---------- */
+function radarSvg(vals,ghost,opt){
+  opt=opt||{};
+  var NS='http://www.w3.org/2000/svg',W=380,H=246,cx=190,cy=124,R=84,L=CareerSim.RADAR_LABELS,n=L.length;
+  var svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('class','radar');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',L.map(function(l,i){return l+' '+vals[i]+(ghost?'（'+(opt.ghostName||'去年')+' '+ghost[i]+'）':'');}).join('，'));
+  function pt(i,v){var a=-Math.PI/2+i*2*Math.PI/n,r=R*v/10;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+  function poly(v,cls){var p=document.createElementNS(NS,'polygon');p.setAttribute('points',v.map(function(x,i){return pt(i,x).map(function(z){return z.toFixed(1);}).join(',');}).join(' '));p.setAttribute('class',cls);svg.appendChild(p);}
+  [2.5,5,7.5,10].forEach(function(k){poly(L.map(function(){return k;}),'rg');});
+  L.forEach(function(l,i){
+    var a=pt(i,10),ln=document.createElementNS(NS,'line');ln.setAttribute('x1',cx);ln.setAttribute('y1',cy);ln.setAttribute('x2',a[0]);ln.setAttribute('y2',a[1]);ln.setAttribute('class','rg');svg.appendChild(ln);
+    var t=pt(i,12.6),tx=document.createElementNS(NS,'text');tx.setAttribute('x',t[0]);tx.setAttribute('y',t[1]+4);tx.setAttribute('text-anchor',Math.abs(t[0]-cx)<5?'middle':(t[0]>cx?'start':'end'));tx.setAttribute('class','rl');
+    tx.textContent=l+' '+vals[i];svg.appendChild(tx);
+  });
+  if(ghost)poly(ghost,'rghost');
+  poly(vals,'rnow');
+  return svg;
+}
+function radarDelta(now,prev,name){
+  if(!prev)return null;
+  var L=CareerSim.RADAR_LABELS,parts=[];
+  now.forEach(function(v,i){var d=v-prev[i];if(d)parts.push(L[i]+(d>0?' +':' ')+d);});
+  return el('div',{class:'muted small rdelta',text:parts.length?'和'+(name||'去年')+'比：'+parts.join('｜'):'和'+(name||'去年')+'比，八個面向都沒變。'});
+}
+
+/* ---------- 帳戶走勢小圖 ---------- */
+function sparkline(curve){
+  var NS='http://www.w3.org/2000/svg',W=320,H=90,P=6;
+  var svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('class','spark');svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','帳戶走勢：'+curve.map(function(c){return c.age+' 歲 '+c.acct+' 萬';}).join('，'));
+  if(curve.length<2)return svg;
+  var mx=Math.max.apply(null,curve.map(function(c){return c.acct;}))||1;
+  function X(i){return P+i*(W-2*P)/(curve.length-1);}
+  function Y(v){return H-P-(v/mx)*(H-2*P);}
+  var pts=curve.map(function(c,i){return X(i).toFixed(1)+','+Y(c.acct).toFixed(1);}).join(' ');
+  var pl=document.createElementNS(NS,'polyline');pl.setAttribute('points',pts);pl.setAttribute('fill','none');pl.setAttribute('stroke','#2f4f73');pl.setAttribute('stroke-width','2');svg.appendChild(pl);
+  curve.forEach(function(c,i){
+    if(!c.dbl)return;
+    var ci=document.createElementNS(NS,'circle');ci.setAttribute('cx',X(i));ci.setAttribute('cy',Y(c.acct));ci.setAttribute('r','4');ci.setAttribute('fill','#c0392b');svg.appendChild(ci);
+  });
+  return svg;
+}
+
+/* ---------- 結局 ---------- */
+function renderEnd(){
+  clear();
+  app.appendChild(topbar());
+  var r=snapshot();
+  var card=el('div',{class:'card',id:'recordcard'});
+  card.appendChild(el('h1',{text:'生涯紀錄卡'}));
+  card.appendChild(el('p',{text:'起點：'+r.start}));
+  card.appendChild(el('p',{class:'muted',text:'市場：'+r.market}));
+  card.appendChild(el('p',{},[el('b',{text:'40 歲時：'}),r.end]));
+  card.appendChild(el('p',{},[el('b',{text:'帳戶：'}),r.acct+' 萬（最高 '+r.maxAcct+' 萬，最大回撤 '+r.maxDD+'%）'+(r.debt?'，還有負債':'')]));
+  card.appendChild(sparkline(r.curve));
+
+  card.appendChild(el('div',{class:'muted small',text:'線是帳戶從 23 到 40 歲的變化；紅點是行情和生活一起往下的年份。'}));
+  card.appendChild(el('h2',{text:'起點和 40 歲的雷達'}));
+  card.appendChild(radarSvg(r.radar,r.radar0,{ghostName:'起點'}));
+  card.appendChild(el('div',{class:'muted small',text:'虛線是 23 歲的起點，實線是 40 歲。財務是現金緩衝和帳戶厚度一起看。'}));
+  card.appendChild(radarDelta(r.radar,r.radar0,'起點'));
+  card.appendChild(el('div',{class:'chips'},[
+    el('span',{class:'chip',text:'好事 '+r.counts.pos+' 件'}),
+    el('span',{class:'chip',text:'平常 '+r.counts.flat+' 件'}),
+    el('span',{class:'chip',text:'難關 '+r.counts.neg+' 件'}),
+    el('span',{class:'chip dbl',text:'行情和生活一起往下：'+r.dbl+' 年'})
+  ]));
+  card.appendChild(el('h2',{text:'重大選擇'}));
+  card.appendChild(el('ul',{class:'tl'},r.choices.map(function(c){
+    return el('li',{},[el('div',{class:'a',text:c.age+' 歲'}),el('div',{},[
+      el('div',{class:'st',text:c.title}),el('div',{class:'e',text:c.label+(c.auto?'（跳過時隨機選的）':'')}),
+      c.why?el('div',{class:'st',text:'為什麼：'+c.why}):null
+    ])]);
+  })));
+  card.appendChild(el('h2',{text:CONFIG.REFLECT_INPUT?'我留下的話':'停下來想過的問題'}));
+  r.reflections.forEach(function(x){
+    var kids=[el('div',{class:'rq',text:x.age+' 歲｜'+x.label+'｜'+x.q})];
+    if(CONFIG.REFLECT_INPUT)kids.push(el('div',{class:x.a?'ra':'ra skip',text:x.a||'（跳過）'}));
+    card.appendChild(el('div',{class:'ref'},kids));
+  });
+  card.appendChild(el('h2',{text:'時間軸'}));
+  card.appendChild(el('ul',{class:'tl'},r.log.map(function(y){
+    var evs=el('div',{},[el('div',{class:'st',text:(y.year?y.year+'｜':'')+y.regime+'｜帳戶 '+y.acct+' 萬｜'+y.status+(y.feel?'｜難關的感覺：'+y.feel:'')})]);
+    y.events.forEach(function(e){evs.appendChild(el('div',{class:'e'},[el('span',{class:'dot '+e.tone}),e.text]));});
+    return el('li',{class:y.dbl?'dblrow':''},[el('div',{class:'a',text:y.age}),evs]);
+  })));
+  app.appendChild(card);
+
+  /* 最後，對這一局的你說一句話（借《80億分之1》） */
+  var fw=el('div',{class:'card noprint'});
+  fw.appendChild(el('div',{class:'q',text:'最後，想對這一局的自己說一句話嗎？'}));
+  var fta=el('textarea',{'aria-label':'對這一局的自己說一句話（可以留白）',placeholder:'寫一句，或什麼都不寫。'});
+  fta.value=G.farewell||'';
+  fta.addEventListener('input',function(){G.farewell=fta.value.trim();autoSave(true);});
+  fw.appendChild(fta);
+  app.appendChild(fw);
+
+  G.ended=true;autoSave(true);
+  var fav=el('div',{class:'card noprint'});
+  fav.appendChild(el('p',{class:'small',text:'這一局已自動記下來，目前共 '+loadFavs().length+' 局。關掉這個分頁就會清掉，要留的話先複製出去。'}));
+  fav.appendChild(el('button',{class:'btn',text:'打開這次的紀錄（可複製給 AI 分析）',onclick:renderFavs}));
+  app.appendChild(fav);
+
+  /* 同梯：同一個市場、同一年入行的另外四個人 */
+  if(!G.cohort)G.cohort=CareerSim.cohort(G,4);
+  var co=el('div',{class:'card'});
+  co.appendChild(el('h2',{text:'和你同一年入行的四個人'}));
+  co.appendChild(el('p',{class:'muted small',text:'他們碰到的是同一個市場、同樣的每一年行情，只是起點和選擇不同（選擇是隨機的）。'}));
+  co.appendChild(el('ul',{class:'tl'},G.cohort.map(function(x,i){
+    return el('li',{},[el('div',{class:'a',text:'同梯 '+(i+1)}),el('div',{},[
+      el('div',{class:'st',text:x.bg+'｜23 歲選了「'+x.first+'」'}),
+      el('div',{class:'e',text:'40 歲：'+x.end}),
+      el('div',{class:'st',text:'帳戶 '+x.acct+' 萬｜最大回撤 '+x.maxDD+'%｜行情和生活一起往下：'+x.dbl+' 年'})
+    ])]);
+  })));
+  app.appendChild(co);
+
+  if(!G.logged){G.logged=true;RUNS.push({first:r.choices.length?r.choices[0].label:'（沒有做選擇）',end:r.end,acct:r.acct,dbl:r.dbl});}
+  if(RUNS.length>1){
+    var rc=el('div',{class:'card'});
+    rc.appendChild(el('h2',{text:'你這幾局的路'}));
+    rc.appendChild(el('ul',{class:'tl'},RUNS.map(function(x,i){
+      return el('li',{},[el('div',{class:'a',text:'第 '+(i+1)+' 局'}),el('div',{},[
+        el('div',{class:'e',text:'23 歲選了「'+x.first+'」'}),
+        el('div',{class:'st',text:'40 歲：'+x.end+'｜帳戶 '+x.acct+' 萬｜行情和生活一起往下：'+x.dbl+' 年'})
+      ])]);
+    })));
+    app.appendChild(rc);
+  }
+
+  var q=el('div',{class:'card'});
+  q.appendChild(el('h2',{text:'延伸討論'}));
+  q.appendChild(el('ol',{},TAKEAWAY.map(function(t){return el('li',{text:t});})));
+  app.appendChild(q);
+
+  var ice=el('div',{class:'ice'});
+  var iceText=el('span',{text:pick(ICE_END)});
+  ice.appendChild(el('b',{text:'跟旁邊的人聊一題　'}));ice.appendChild(iceText);
+  ice.appendChild(el('div',{},[el('button',{class:'link',text:'換一題',onclick:function(){
+    var t=iceText.textContent,n=t;while(n===t)n=pick(ICE_END);iceText.textContent=n;
+  }})]));
+  app.appendChild(ice);
+
+  var act=el('div',{class:'noprint'});
+  var copyMsg=el('p',{class:'muted small',text:''});
+  act.appendChild(el('button',{class:'btn alt',text:'複製這一局',onclick:function(){copyText(recText(snapshot()),act,copyMsg);}}));
+  act.appendChild(copyMsg);
+  act.appendChild(el('button',{class:'btn alt',text:'再玩一次，試試不同的路',onclick:function(){G=null;renderStart();window.scrollTo(0,0);}}));
+  app.appendChild(act);
+}
+
+/* ---------- 收藏夾（疊在畫面上，不打斷正在玩的這一局） ---------- */
+var favOv=null;
+function renderFavs(){
+  autoSave(G&&G.ended);
+  if(favOv&&favOv.parentNode)favOv.parentNode.removeChild(favOv);
+  var list=loadFavs();
+  favOv=el('div',{class:'overlay',role:'dialog','aria-modal':'true','aria-label':'這次的紀錄'});
+  var sh=el('div',{class:'sheet'});
+  function close(){if(favOv&&favOv.parentNode)favOv.parentNode.removeChild(favOv);favOv=null;}
+  sh.appendChild(el('h2',{text:'這次的紀錄（'+list.length+' 局）'}));
+  sh.appendChild(el('p',{class:'muted small',text:MEM.ok?'每一局都自動記在這裡，包括沒玩完的。只存在這個分頁，關掉就清掉；要留的話先複製出去。':'這個瀏覽器不能存檔，紀錄只保留到離開這頁為止；記得先複製出去。'}));
+  if(!list.length){
+    sh.appendChild(el('p',{text:'還沒有紀錄。開始玩之後，每一年都會自動記下來。'}));
+  }else{
+    var msg=el('p',{class:'muted small',text:''});
+    sh.appendChild(el('button',{class:'btn',text:'全部複製（純文字）',onclick:function(){copyText(allText(list),sh,msg,'已複製 '+list.length+' 局，可以貼到自己的筆記。');}}));
+    sh.appendChild(el('button',{class:'btn alt',text:'複製給 AI 分析（prompt 已寫好）',onclick:function(){copyText(analysisPrompt(list),sh,msg,'已複製：分析指示＋全部紀錄。直接貼給你常用的 AI 就好。');}}));
+    sh.appendChild(msg);
+    sh.appendChild(el('p',{class:'muted small',text:'複製給 AI 分析：會把分析指示和每一局（含你寫的字）一起放進去，貼到哪個 AI 由你決定。'}));
+    list.slice().reverse().forEach(function(r,ri){
+      var idx=list.length-ri;
+      var box=el('div',{class:'ref'});
+      box.appendChild(el('div',{class:'rq',text:'第 '+idx+' 局｜'+fmtDate(r.at)+(r.done===false?'｜沒玩完，停在 '+r.upto+' 歲':'')}));
+      box.appendChild(el('div',{class:'small',text:'23 歲選了「'+(r.choices[0]?r.choices[0].label:'—')+'」｜'+r.market}));
+      box.appendChild(el('div',{class:'muted small',text:(r.done===false?'停下時：':'40 歲：')+r.end+'｜帳戶 '+r.acct+' 萬｜行情和生活一起往下：'+r.dbl+' 年'}));
+      var body=el('div',{class:'ai hide',text:recText(r)});
+      var tg=el('button',{class:'link',text:'展開',onclick:function(){var h=body.className.indexOf('hide')>=0;body.className=h?'ai':'ai hide';tg.textContent=h?'收起':'展開';}});
+      var del=el('button',{class:'link',text:'刪除',onclick:function(){
+        if(del.textContent==='刪除'){del.textContent='再按一次確定刪除';return;}
+        saveFavs(loadFavs().filter(function(x){return x.id!==r.id;}));
+        renderFavs();
+      }});
+      box.appendChild(el('div',{},[tg,el('span',{text:'　'}),del]));
+      box.appendChild(body);
+      sh.appendChild(box);
+    });
+  }
+  sh.appendChild(el('button',{class:'btn alt',text:'關閉',onclick:close}));
+  favOv.appendChild(sh);
+  favOv.addEventListener('click',function(e){if(e.target===favOv)close();});
+  document.body.appendChild(favOv);
+}
+
+renderIntro();
+})();
+</script>
+</body>
+</html>
