@@ -62,6 +62,12 @@
 3. 「遮職稱測試」：把幾局的紀錄複製出來、遮掉職稱，請另一個 AI 猜這是哪一行。猜不出來，就是職業包還不夠像。
 4. 改完找**真的在做這一行的人**試玩，請他們挑出不像真的地方，再改一輪。AI 寫的是刻板版本，從業者的回饋才會讓它像真的。
 
+## 其他職業版
+
+照同一套架構、各自一個倉庫：
+
+- **交易員版**（台灣，23 到 40 歲）：[gala-rong/career-sim-trader](https://github.com/gala-rong/career-sim-trader)，直接玩：https://gala-rong.github.io/career-sim-trader/
+
 ## License
 
 Apache License 2.0，見 `LICENSE`。
